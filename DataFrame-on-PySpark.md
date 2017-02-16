@@ -14,3 +14,4 @@ In Apache Spark, a DataFrame is a distributed collection of rows under named col
 * DataFrame has a support for wide range of data format and sources.
 * It has API support for different languages like Python, R, Scala, Java.
  
+![](https://www.analyticsvidhya.com/wp-content/uploads/2016/10/DataFrame-in-Spark.png)
