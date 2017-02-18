@@ -16,7 +16,7 @@
 ###External Datasets
 * PySpark can create distributed datasets from any storage source supported by Hadoop, including your local file system, HDFS, Cassandra, HBase, Amazon S3, etc. Spark supports text files, SequenceFiles, and any other Hadoop InputFormat.
 
-    >>> distFile = sc.textFile("data.txt")
+    > distFile = sc.textFile("data.txt")
 
 * textFile() can take urls as argument
 
