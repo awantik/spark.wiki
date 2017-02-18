@@ -29,3 +29,14 @@ Spark relies a lot on passing functions in driver code which could be used on cl
 
     print("Counter value: ", counter)
 
+* The variables within the closure sent to each executor are now copies and thus, when counter is referenced within the foreach function, it’s no longer the counter on the driver node. 
+* There is still a counter in the memory of the driver node but this is no longer visible to the executors.
+
+##Alarm : rdd.foreach(println). What is the expected output ?
+
+###collect
+* Being data to driver from executors.
+* Use take(n) instead.
+
+
+
