@@ -1,2 +1,2 @@
-[Introduction to Spark](https://github.com/awantik/spark/wiki/Introduction-to-Spark)
-[Getting Started](https://github.com/awantik/spark/wiki/Getting-Started)
+1. [Introduction to Spark](https://github.com/awantik/spark/wiki/Introduction-to-Spark)
+2. [Getting Started](https://github.com/awantik/spark/wiki/Getting-Started)
