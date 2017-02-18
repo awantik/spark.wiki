@@ -13,5 +13,19 @@
 ###Using Spark in code
 Spark relies a lot on passing functions in driver code which could be used on cluster.
 * Lambda Functions
-* 
-* 
+* Pass function name
+* Member function of a class
+
+###Scope and life cycle of variables and methods
+
+    counter = 0
+    rdd = sc.parallelize(data)
+
+    # Wrong: Don't do this!!
+    def increment_counter(x):
+       global counter
+       counter += x
+    rdd.foreach(increment_counter)
+
+    print("Counter value: ", counter)
+
