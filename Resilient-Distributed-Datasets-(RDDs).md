@@ -8,8 +8,8 @@
 * Created by calling SparkContext’s parallelize method on an existing iterable or collection in your driver program.
 * Collection is converted to distributed dataset and executed in parallel.
 
-    data = ["Hello", "World", "Here", "I", "come"]
-    distData = sc.parallelize(data)
+    > data = ["Hello", "World", "Here", "I", "come"]
+    > distData = sc.parallelize(data)
 
 * We can set partition manually by passing it as a second parameter to parallelize (e.g. sc.parallelize(data, 10)).
 
