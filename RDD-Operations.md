@@ -1,5 +1,8 @@
-class pyspark.RDD(jrdd, ctx, jrdd_deserializer=AutoBatchedSerializer(PickleSerializer()))
-A Resilient Distributed Dataset (RDD), the basic abstraction in Spark. Represents an immutable, partitioned collection of elements that can be operated on in parallel.
+###pyspark.RDD
+* A Resilient Distributed Dataset (RDD), the basic abstraction in Spark. 
+* Represents an immutable, partitioned collection of elements that can be operated on in parallel.
+
+***
 
 aggregate(zeroValue, seqOp, combOp)
 Aggregate the elements of each partition, and then the results for all the partitions, using a given combine functions and a neutral “zero value.”
@@ -14,8 +17,13 @@ The first function (seqOp) can return a different result type, U, than the type 
 (10, 4)
 >>> sc.parallelize([]).aggregate((0, 0), seqOp, combOp)
 (0, 0)
+
+***
+
 aggregateByKey(zeroValue, seqFunc, combFunc, numPartitions=None, partitionFunc=<function portable_hash at 0x7fc35dbc8e60>)
 Aggregate the values of each key, using given combine functions and a neutral “zero value”. This function can return a different result type, U, than the type of the values in this RDD, V. Thus, we need one operation for merging a V into a U and one operation for merging two U’s, The former operation is used for merging values within a partition, and the latter is used for merging values between partitions. To avoid memory allocation, both of these functions are allowed to modify and return their first argument instead of creating a new U.
+
+***
 
 cache()
 Persist this RDD with the default storage level (MEMORY_ONLY).
