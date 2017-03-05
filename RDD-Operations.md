@@ -104,20 +104,6 @@ Approximate version of count() that returns a potentially incomplete result with
      rdd.countApprox(1000, 1.0)
      1000
 
-###countApproxDistinct(relativeSD=0.05)
-Note Experimental
-Return approximate number of distinct elements in the RDD.
-
-The algorithm used is based on streamlib’s implementation of “HyperLogLog in Practice: Algorithmic Engineering of a State of The Art Cardinality Estimation Algorithm”, available here.
-
-Parameters:	relativeSD – Relative accuracy. Smaller values create counters that require more space. It must be greater than 0.000017.
-     n = sc.parallelize(range(1000)).map(str).countApproxDistinct()
-     900 < n < 1100
-     True
-     n = sc.parallelize([i % 20 for i in range(1000)]).countApproxDistinct()
-     16 < n < 24
-     True
-
 ###countByKey()
 Count the number of elements for each key, and return the result to the master as a dictionary.
 
