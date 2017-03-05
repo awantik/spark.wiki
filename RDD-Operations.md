@@ -511,14 +511,12 @@ Reduces the elements of this RDD using the specified commutative and associative
 
      from operator import add
      sc.parallelize([1, 2, 3, 4, 5]).reduce(add)
-15
+     15
      sc.parallelize((2 for _ in range(10))).map(lambda x: 1).cache().reduce(add)
-10
+     10
      sc.parallelize([]).reduce(add)
-Traceback (most recent call last):
-    ...
-ValueError: Can not reduce() empty RDD
-reduceByKey(func, numPartitions=None, partitionFunc=<function portable_hash at 0x7fc35dbc8e60>)
+
+###reduceByKey(func, numPartitions=None, partitionFunc=<function portable_hash at 0x7fc35dbc8e60>)
 Merge the values for each key using an associative and commutative reduce function.
 
 This will also perform the merging locally on each mapper before sending results to a reducer, similarly to a “combiner” in MapReduce.
@@ -528,8 +526,9 @@ Output will be partitioned with numPartitions partitions, or the default paralle
      from operator import add
      rdd = sc.parallelize([("a", 1), ("b", 1), ("a", 1)])
      sorted(rdd.reduceByKey(add).collect())
-[('a', 2), ('b', 1)]
-reduceByKeyLocally(func)
+     [('a', 2), ('b', 1)]
+
+###reduceByKeyLocally(func)
 Merge the values for each key using an associative and commutative reduce function, but return the results immediately to the master as a dictionary.
 
 This will also perform the merging locally on each mapper before sending results to a reducer, similarly to a “combiner” in MapReduce.
@@ -537,27 +536,30 @@ This will also perform the merging locally on each mapper before sending results
      from operator import add
      rdd = sc.parallelize([("a", 1), ("b", 1), ("a", 1)])
      sorted(rdd.reduceByKeyLocally(add).items())
-[('a', 2), ('b', 1)]
-repartition(numPartitions)
+     [('a', 2), ('b', 1)]
+
+###repartition(numPartitions)
 Return a new RDD that has exactly numPartitions partitions.
 
 Can increase or decrease the level of parallelism in this RDD. Internally, this uses a shuffle to redistribute data. If you are decreasing the number of partitions in this RDD, consider using coalesce, which can avoid performing a shuffle.
 
      rdd = sc.parallelize([1,2,3,4,5,6,7], 4)
      sorted(rdd.glom().collect())
-[[1], [2, 3], [4, 5], [6, 7]]
+     [[1], [2, 3], [4, 5], [6, 7]]
      len(rdd.repartition(2).glom().collect())
-2
+     2
      len(rdd.repartition(10).glom().collect())
-10
-repartitionAndSortWithinPartitions(numPartitions=None, partitionFunc=<function portable_hash at 0x7fc35dbc8e60>, ascending=True, keyfunc=<function <lambda> at 0x7fc35dbcf758>)
+     10
+
+###repartitionAndSortWithinPartitions(numPartitions=None, partitionFunc=<function portable_hash at 0x7fc35dbc8e60>, ascending=True, keyfunc=<function <lambda> at 0x7fc35dbcf758>)
 Repartition the RDD according to the given partitioner and, within each resulting partition, sort records by their keys.
 
      rdd = sc.parallelize([(0, 5), (3, 8), (2, 6), (0, 8), (3, 8), (1, 3)])
      rdd2 = rdd.repartitionAndSortWithinPartitions(2, lambda x: x % 2, 2)
      rdd2.glom().collect()
-[[(0, 5), (0, 8), (2, 6)], [(1, 3), (3, 8), (3, 8)]]
-rightOuterJoin(other, numPartitions=None)
+     [[(0, 5), (0, 8), (2, 6)], [(1, 3), (3, 8), (3, 8)]]
+
+###rightOuterJoin(other, numPartitions=None)
 Perform a right outer join of self and other.
 
 For each element (k, w) in other, the resulting RDD will either contain all pairs (k, (v, w)) for v in this, or the pair (k, (None, w)) if no elements in self have key k.
@@ -567,8 +569,9 @@ Hash-partitions the resulting RDD into the given number of partitions.
      x = sc.parallelize([("a", 1), ("b", 4)])
      y = sc.parallelize([("a", 2)])
      sorted(y.rightOuterJoin(x).collect())
-[('a', (2, 1)), ('b', (None, 4))]
-sample(withReplacement, fraction, seed=None)
+     [('a', (2, 1)), ('b', (None, 4))]
+
+###sample(withReplacement, fraction, seed=None)
 Return a sampled subset of this RDD.
 
 Parameters:	
@@ -578,37 +581,42 @@ seed – seed for the random number generator
 Note This is not guaranteed to provide exactly the fraction specified of the total count of the given DataFrame.
      rdd = sc.parallelize(range(100), 4)
      6 <= rdd.sample(False, 0.1, 81).count() <= 14
-True
-sampleByKey(withReplacement, fractions, seed=None)
+     True
+
+###sampleByKey(withReplacement, fractions, seed=None)
 Return a subset of this RDD sampled by key (via stratified sampling). Create a sample of this RDD using variable sampling rates for different keys as specified by fractions, a key to sampling rate map.
 
      fractions = {"a": 0.2, "b": 0.1}
      rdd = sc.parallelize(fractions.keys()).cartesian(sc.parallelize(range(0, 1000)))
      sample = dict(rdd.sampleByKey(False, fractions, 2).groupByKey().collect())
      100 < len(sample["a"]) < 300 and 50 < len(sample["b"]) < 150
-True
+     True
      max(sample["a"]) <= 999 and min(sample["a"]) >= 0
-True
+     True
      max(sample["b"]) <= 999 and min(sample["b"]) >= 0
-True
-sampleStdev()
+     True
+
+###sampleStdev()
 Compute the sample standard deviation of this RDD’s elements (which corrects for bias in estimating the standard deviation by dividing by N-1 instead of N).
 
      sc.parallelize([1, 2, 3]).sampleStdev()
-1.0
-sampleVariance()
+     1.0
+
+###sampleVariance()
 Compute the sample variance of this RDD’s elements (which corrects for bias in estimating the variance by dividing by N-1 instead of N).
 
      sc.parallelize([1, 2, 3]).sampleVariance()
-1.0
-saveAsHadoopDataset(conf, keyConverter=None, valueConverter=None)
+     1.0
+
+###saveAsHadoopDataset(conf, keyConverter=None, valueConverter=None)
 Output a Python RDD of key-value pairs (of form RDD[(K, V)]) to any Hadoop file system, using the old Hadoop OutputFormat API (mapred package). Keys/values are converted for output using either user specified converters or, by default, org.apache.spark.api.python.JavaToWritableConverter.
 
 Parameters:	
 conf – Hadoop job configuration, passed in as a dict
 keyConverter – (None by default)
 valueConverter – (None by default)
-saveAsHadoopFile(path, outputFormatClass, keyClass=None, valueClass=None, keyConverter=None, valueConverter=None, conf=None, compressionCodecClass=None)
+
+###saveAsHadoopFile(path, outputFormatClass, keyClass=None, valueClass=None, keyConverter=None, valueConverter=None, conf=None, compressionCodecClass=None)
 Output a Python RDD of key-value pairs (of form RDD[(K, V)]) to any Hadoop file system, using the old Hadoop OutputFormat API (mapred package). Key and value types will be inferred if not specified. Keys and values are converted for output using either user specified converters or org.apache.spark.api.python.JavaToWritableConverter. The conf is applied on top of the base Hadoop conf associated with the SparkContext of this RDD to create a merged Hadoop MapReduce job configuration for saving the data.
 
 Parameters:	
@@ -620,33 +628,38 @@ keyConverter – (None by default)
 valueConverter – (None by default)
 conf – (None by default)
 compressionCodecClass – (None by default)
-saveAsNewAPIHadoopDataset(conf, keyConverter=None, valueConverter=None)
+
+###saveAsNewAPIHadoopDataset(conf, keyConverter=None, valueConverter=None)
 Output a Python RDD of key-value pairs (of form RDD[(K, V)]) to any Hadoop file system, using the new Hadoop OutputFormat API (mapreduce package). Keys/values are converted for output using either user specified converters or, by default, org.apache.spark.api.python.JavaToWritableConverter.
 
 Parameters:	
 conf – Hadoop job configuration, passed in as a dict
 keyConverter – (None by default)
 valueConverter – (None by default)
-saveAsNewAPIHadoopFile(path, outputFormatClass, keyClass=None, valueClass=None, keyConverter=None, valueConverter=None, conf=None)
+
+###saveAsNewAPIHadoopFile(path, outputFormatClass, keyClass=None, valueClass=None, keyConverter=None, valueConverter=None, conf=None)
 Output a Python RDD of key-value pairs (of form RDD[(K, V)]) to any Hadoop file system, using the new Hadoop OutputFormat API (mapreduce package). Key and value types will be inferred if not specified. Keys and values are converted for output using either user specified converters or org.apache.spark.api.python.JavaToWritableConverter. The conf is applied on top of the base Hadoop conf associated with the SparkContext of this RDD to create a merged Hadoop MapReduce job configuration for saving the data.
 
 Parameters:	
 path – path to Hadoop file
-outputFormatClass – fully qualified classname of Hadoop OutputFormat (e.g. “org.apache.hadoop.mapreduce.lib.output.SequenceFileOutputFormat”)
+
+###outputFormatClass – fully qualified classname of Hadoop OutputFormat (e.g. “org.apache.hadoop.mapreduce.lib.output.SequenceFileOutputFormat”)
 keyClass – fully qualified classname of key Writable class (e.g. “org.apache.hadoop.io.IntWritable”, None by default)
 valueClass – fully qualified classname of value Writable class (e.g. “org.apache.hadoop.io.Text”, None by default)
 keyConverter – (None by default)
 valueConverter – (None by default)
 conf – Hadoop job configuration, passed in as a dict (None by default)
-saveAsPickleFile(path, batchSize=10)
+
+###saveAsPickleFile(path, batchSize=10)
 Save this RDD as a SequenceFile of serialized objects. The serializer used is pyspark.serializers.PickleSerializer, default batch size is 10.
 
      tmpFile = NamedTemporaryFile(delete=True)
      tmpFile.close()
      sc.parallelize([1, 2, 'spark', 'rdd']).saveAsPickleFile(tmpFile.name, 3)
      sorted(sc.pickleFile(tmpFile.name, 5).map(str).collect())
-['1', '2', 'rdd', 'spark']
-saveAsSequenceFile(path, compressionCodecClass=None)
+     ['1', '2', 'rdd', 'spark']
+
+###saveAsSequenceFile(path, compressionCodecClass=None)
 Output a Python RDD of key-value pairs (of form RDD[(K, V)]) to any Hadoop file system, using the org.apache.hadoop.io.Writable types that we convert from the RDD’s key and value types. The mechanism is as follows:
 
 Pyrolite is used to convert pickled Python RDD into RDD of Java objects.
@@ -659,7 +672,8 @@ Save this RDD as a text file, using string representations of elements.
 
 Parameters:	
 path – path to text file
-compressionCodecClass – (None by default) string i.e. “org.apache.hadoop.io.compress.GzipCodec”
+
+###compressionCodecClass – (None by default) string i.e. “org.apache.hadoop.io.compress.GzipCodec”
      tempFile = NamedTemporaryFile(delete=True)
      tempFile.close()
      sc.parallelize(range(10)).saveAsTextFile(tempFile.name)
@@ -684,70 +698,79 @@ Using compressionCodecClass
      result = sorted(input(glob(tempFile3.name + "/part*.gz"), openhook=hook_compressed))
      b''.join(result).decode('utf-8')
 u'bar\nfoo\n'
-setName(name)
+
+###setName(name)
 Assign a name to this RDD.
 
      rdd1 = sc.parallelize([1, 2])
      rdd1.setName('RDD1').name()
 u'RDD1'
-sortBy(keyfunc, ascending=True, numPartitions=None)
+
+###sortBy(keyfunc, ascending=True, numPartitions=None)
 Sorts this RDD by the given keyfunc
 
      tmp = [('a', 1), ('b', 2), ('1', 3), ('d', 4), ('2', 5)]
      sc.parallelize(tmp).sortBy(lambda x: x[0]).collect()
-[('1', 3), ('2', 5), ('a', 1), ('b', 2), ('d', 4)]
+     [('1', 3), ('2', 5), ('a', 1), ('b', 2), ('d', 4)]
      sc.parallelize(tmp).sortBy(lambda x: x[1]).collect()
-[('a', 1), ('b', 2), ('1', 3), ('d', 4), ('2', 5)]
-sortByKey(ascending=True, numPartitions=None, keyfunc=<function <lambda> at 0x7fc35dbcf848>)
+     [('a', 1), ('b', 2), ('1', 3), ('d', 4), ('2', 5)]
+
+###sortByKey(ascending=True, numPartitions=None, keyfunc=<function <lambda> at 0x7fc35dbcf848>)
 Sorts this RDD, which is assumed to consist of (key, value) pairs. # noqa
 
      tmp = [('a', 1), ('b', 2), ('1', 3), ('d', 4), ('2', 5)]
      sc.parallelize(tmp).sortByKey().first()
-('1', 3)
+     ('1', 3)
      sc.parallelize(tmp).sortByKey(True, 1).collect()
-[('1', 3), ('2', 5), ('a', 1), ('b', 2), ('d', 4)]
+     [('1', 3), ('2', 5), ('a', 1), ('b', 2), ('d', 4)]
      sc.parallelize(tmp).sortByKey(True, 2).collect()
-[('1', 3), ('2', 5), ('a', 1), ('b', 2), ('d', 4)]
+     [('1', 3), ('2', 5), ('a', 1), ('b', 2), ('d', 4)]
      tmp2 = [('Mary', 1), ('had', 2), ('a', 3), ('little', 4), ('lamb', 5)]
      tmp2.extend([('whose', 6), ('fleece', 7), ('was', 8), ('white', 9)])
      sc.parallelize(tmp2).sortByKey(True, 3, keyfunc=lambda k: k.lower()).collect()
-[('a', 3), ('fleece', 7), ('had', 2), ('lamb', 5),...('white', 9), ('whose', 6)]
-stats()
+     [('a', 3), ('fleece', 7), ('had', 2), ('lamb', 5),...('white', 9), ('whose', 6)]
+
+###stats()
 Return a StatCounter object that captures the mean, variance and count of the RDD’s elements in one operation.
 
-stdev()
+###stdev()
 Compute the standard deviation of this RDD’s elements.
 
      sc.parallelize([1, 2, 3]).stdev()
-0.816...
-subtract(other, numPartitions=None)
+     0.816...
+
+###subtract(other, numPartitions=None)
 Return each value in self that is not contained in other.
 
      x = sc.parallelize([("a", 1), ("b", 4), ("b", 5), ("a", 3)])
      y = sc.parallelize([("a", 3), ("c", None)])
      sorted(x.subtract(y).collect())
-[('a', 1), ('b', 4), ('b', 5)]
-subtractByKey(other, numPartitions=None)
+     [('a', 1), ('b', 4), ('b', 5)]
+
+###subtractByKey(other, numPartitions=None)
 Return each (key, value) pair in self that has no pair with matching key in other.
 
      x = sc.parallelize([("a", 1), ("b", 4), ("b", 5), ("a", 2)])
      y = sc.parallelize([("a", 3), ("c", None)])
      sorted(x.subtractByKey(y).collect())
-[('b', 4), ('b', 5)]
-sum()
+     [('b', 4), ('b', 5)]
+
+###sum()
 Add up the elements in this RDD.
 
      sc.parallelize([1.0, 2.0, 3.0]).sum()
-6.0
-sumApprox(timeout, confidence=0.95)
+     6.0
+
+###sumApprox(timeout, confidence=0.95)
 Note Experimental
 Approximate operation to return the sum within a timeout or meet the confidence.
 
      rdd = sc.parallelize(range(1000), 10)
      r = sum(range(1000))
      abs(rdd.sumApprox(1000) - r) / r < 0.05
-True
-take(num)
+     True
+
+###take(num)
 Take the first num elements of the RDD.
 
 It works by first scanning one partition, and use the results from that partition to estimate the number of additional partitions needed to satisfy the limit.
@@ -756,110 +779,121 @@ Translated from the Scala implementation in RDD#take().
 
 Note this method should only be used if the resulting array is expected to be small, as all the data is loaded into the driver’s memory.
      sc.parallelize([2, 3, 4, 5, 6]).cache().take(2)
-[2, 3]
+     [2, 3]
      sc.parallelize([2, 3, 4, 5, 6]).take(10)
-[2, 3, 4, 5, 6]
+     [2, 3, 4, 5, 6]
      sc.parallelize(range(100), 100).filter(lambda x: x > 90).take(3)
-[91, 92, 93]
-takeOrdered(num, key=None)
+     [91, 92, 93]
+
+###takeOrdered(num, key=None)
 Get the N elements from an RDD ordered in ascending order or as specified by the optional key function.
 
 Note this method should only be used if the resulting array is expected to be small, as all the data is loaded into the driver’s memory.
      sc.parallelize([10, 1, 2, 9, 3, 4, 5, 6, 7]).takeOrdered(6)
-[1, 2, 3, 4, 5, 6]
+     [1, 2, 3, 4, 5, 6]
      sc.parallelize([10, 1, 2, 9, 3, 4, 5, 6, 7], 2).takeOrdered(6, key=lambda x: -x)
-[10, 9, 7, 6, 5, 4]
-takeSample(withReplacement, num, seed=None)
+     [10, 9, 7, 6, 5, 4]
+
+###takeSample(withReplacement, num, seed=None)
 Return a fixed-size sampled subset of this RDD.
 
 Note This method should only be used if the resulting array is expected to be small, as all the data is loaded into the driver’s memory.
      rdd = sc.parallelize(range(0, 10))
      len(rdd.takeSample(True, 20, 1))
-20
+     20
      len(rdd.takeSample(False, 5, 2))
-5
+     5
      len(rdd.takeSample(False, 15, 3))
-10
-toDebugString()
+     10
+
+###toDebugString()
 A description of this RDD and its recursive dependencies for debugging.
 
-toLocalIterator()
+###toLocalIterator()
 Return an iterator that contains all of the elements in this RDD. The iterator will consume as much memory as the largest partition in this RDD.
 
      rdd = sc.parallelize(range(10))
      [x for x in rdd.toLocalIterator()]
-[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
-top(num, key=None)
+     [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+
+###top(num, key=None)
 Get the top N elements from an RDD.
 
 Note This method should only be used if the resulting array is expected to be small, as all the data is loaded into the driver’s memory.
 Note It returns the list sorted in descending order.
      sc.parallelize([10, 4, 2, 12, 3]).top(1)
-[12]
+     [12]
      sc.parallelize([2, 3, 4, 5, 6], 2).top(2)
-[6, 5]
+     [6, 5]
      sc.parallelize([10, 4, 2, 12, 3]).top(3, key=str)
-[4, 3, 2]
-treeAggregate(zeroValue, seqOp, combOp, depth=2)
+     [4, 3, 2]
+
+###treeAggregate(zeroValue, seqOp, combOp, depth=2)
 Aggregates the elements of this RDD in a multi-level tree pattern.
 
 Parameters:	depth – suggested depth of the tree (default: 2)
      add = lambda x, y: x + y
      rdd = sc.parallelize([-5, -4, -3, -2, -1, 1, 2, 3, 4], 10)
      rdd.treeAggregate(0, add, add)
--5
+     -5
      rdd.treeAggregate(0, add, add, 1)
--5
+     -5
      rdd.treeAggregate(0, add, add, 2)
--5
+     -5
      rdd.treeAggregate(0, add, add, 5)
--5
+     -5
      rdd.treeAggregate(0, add, add, 10)
--5
-treeReduce(f, depth=2)
+     -5
+
+###treeReduce(f, depth=2)
 Reduces the elements of this RDD in a multi-level tree pattern.
 
 Parameters:	depth – suggested depth of the tree (default: 2)
      add = lambda x, y: x + y
      rdd = sc.parallelize([-5, -4, -3, -2, -1, 1, 2, 3, 4], 10)
      rdd.treeReduce(add)
--5
+     -5
      rdd.treeReduce(add, 1)
--5
+     -5
      rdd.treeReduce(add, 2)
--5
+     -5
      rdd.treeReduce(add, 5)
--5
+     -5
      rdd.treeReduce(add, 10)
--5
-union(other)
+     -5
+
+###union(other)
 Return the union of this RDD and another one.
 
      rdd = sc.parallelize([1, 1, 2, 3])
      rdd.union(rdd).collect()
-[1, 1, 2, 3, 1, 1, 2, 3]
-unpersist()
+     [1, 1, 2, 3, 1, 1, 2, 3]
+
+###unpersist()
 Mark the RDD as non-persistent, and remove all blocks for it from memory and disk.
 
-values()
+###values()
 Return an RDD with the values of each tuple.
 
      m = sc.parallelize([(1, 2), (3, 4)]).values()
      m.collect()
-[2, 4]
-variance()
+     [2, 4]
+
+###variance()
 Compute the variance of this RDD’s elements.
 
      sc.parallelize([1, 2, 3]).variance()
-0.666...
-zip(other)
+    0.666...
+
+###zip(other)
 Zips this RDD with another one, returning key-value pairs with the first element in each RDD second element in each RDD, etc. Assumes that the two RDDs have the same number of partitions and the same number of elements in each partition (e.g. one was made through a map on the other).
 
      x = sc.parallelize(range(0,5))
      y = sc.parallelize(range(1000, 1005))
      x.zip(y).collect()
-[(0, 1000), (1, 1001), (2, 1002), (3, 1003), (4, 1004)]
-zipWithIndex()
+     [(0, 1000), (1, 1001), (2, 1002), (3, 1003), (4, 1004)]
+
+###zipWithIndex()
 Zips this RDD with its element indices.
 
 The ordering is first based on the partition index and then the ordering of items within each partition. So the first item in the first partition gets index 0, and the last item in the last partition receives the largest index.
@@ -867,11 +901,12 @@ The ordering is first based on the partition index and then the ordering of item
 This method needs to trigger a spark job when this RDD contains more than one partitions.
 
      sc.parallelize(["a", "b", "c", "d"], 3).zipWithIndex().collect()
-[('a', 0), ('b', 1), ('c', 2), ('d', 3)]
-zipWithUniqueId()
+     [('a', 0), ('b', 1), ('c', 2), ('d', 3)]
+
+###zipWithUniqueId()
 Zips this RDD with generated unique Long ids.
 
 Items in the kth partition will get ids k, n+k, 2*n+k, ..., where n is the number of partitions. So there may exist gaps, but this method won’t trigger a spark job, which is different from zipWithIndex
 
      sc.parallelize(["a", "b", "c", "d", "e"], 3).zipWithUniqueId().collect()
-[('a', 0), ('b', 1), ('c', 4), ('d', 2), ('e', 5)]
+     [('a', 0), ('b', 1), ('c', 4), ('d', 2), ('e', 5)]
