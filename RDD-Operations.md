@@ -242,6 +242,7 @@ Return an RDD of grouped items.
 Group the values for each key in the RDD into a single sequence. Hash-partitions the resulting RDD with numPartitions partitions.
 
 Note If you are grouping in order to perform an aggregation (such as a sum or average) over each key, using reduceByKey or aggregateByKey will provide much better performance.
+
      rdd = sc.parallelize([("a", 1), ("b", 1), ("a", 1)])
      sorted(rdd.groupByKey().mapValues(len).collect())
      [('a', 2), ('b', 1)]
@@ -287,6 +288,7 @@ intersection(other)
 Return the intersection of this RDD and another one. The output will not contain any duplicate elements, even if the input RDDs did.
 
 Note This method performs a shuffle internally.
+
      rdd1 = sc.parallelize([1, 10, 2, 3, 4, 5])
      rdd2 = sc.parallelize([1, 6, 2, 3, 7, 8])
      rdd1.intersection(rdd2).collect()
@@ -299,6 +301,7 @@ Return whether this RDD is checkpointed and materialized, either reliably or loc
 Returns true if and only if the RDD contains no elements at all.
 
 Note an RDD may be empty even when it has at least 1 partition.
+
      sc.parallelize([]).isEmpty()
      True
      sc.parallelize([1]).isEmpty()
@@ -420,6 +423,7 @@ Pass each value in the key-value pair RDD through a map function without changin
 Find the maximum item in this RDD.
 
 Parameters:	key – A function used to generate key for comparing
+
      rdd = sc.parallelize([1.0, 5.0, 43.0, 10.0])
      rdd.max()
      43.0
@@ -445,6 +449,7 @@ Approximate operation to return the mean within a timeout or meet the confidence
 Find the minimum item in this RDD.
 
 Parameters:	key – A function used to generate key for comparing
+
      rdd = sc.parallelize([2.0, 5.0, 43.0, 10.0])
      rdd.min()
      2.0
@@ -474,6 +479,7 @@ Return an RDD created by piping elements to a forked external process.
 
      sc.parallelize(['1', '2', '', '3']).pipe('cat').collect()
      [u'1', u'2', u'', u'3']
+
 Parameters:	checkCode – whether or not to check the return value of the shell command.
 
 ###randomSplit(weights, seed=None)
@@ -484,6 +490,7 @@ weights – weights for splits, will be normalized if they don’t sum to 1
 seed – random seed
 Returns:	
 split RDDs in a list
+
      rdd = sc.parallelize(range(500), 1)
      rdd1, rdd2 = rdd.randomSplit([2, 3], 17)
      len(rdd1.collect() + rdd2.collect())
@@ -566,6 +573,7 @@ withReplacement – can elements be sampled multiple times (replaced when sample
 fraction – expected size of the sample as a fraction of this RDD’s size without replacement: probability that each element is chosen; fraction must be [0, 1] with replacement: expected number of times each element is chosen; fraction must be >= 0
 seed – seed for the random number generator
 Note This is not guaranteed to provide exactly the fraction specified of the total count of the given DataFrame.
+
      rdd = sc.parallelize(range(100), 4)
      6 <= rdd.sample(False, 0.1, 81).count() <= 14
      True
@@ -661,6 +669,7 @@ Parameters:
 path – path to text file
 
 ###compressionCodecClass – (None by default) string i.e. “org.apache.hadoop.io.compress.GzipCodec”
+
      tempFile = NamedTemporaryFile(delete=True)
      tempFile.close()
      sc.parallelize(range(10)).saveAsTextFile(tempFile.name)
@@ -691,7 +700,7 @@ Assign a name to this RDD.
 
      rdd1 = sc.parallelize([1, 2])
      rdd1.setName('RDD1').name()
-u'RDD1'
+     u'RDD1'
 
 ###sortBy(keyfunc, ascending=True, numPartitions=None)
 Sorts this RDD by the given keyfunc
@@ -765,6 +774,7 @@ It works by first scanning one partition, and use the results from that partitio
 Translated from the Scala implementation in RDD#take().
 
 Note this method should only be used if the resulting array is expected to be small, as all the data is loaded into the driver’s memory.
+
      sc.parallelize([2, 3, 4, 5, 6]).cache().take(2)
      [2, 3]
      sc.parallelize([2, 3, 4, 5, 6]).take(10)
@@ -776,6 +786,7 @@ Note this method should only be used if the resulting array is expected to be sm
 Get the N elements from an RDD ordered in ascending order or as specified by the optional key function.
 
 Note this method should only be used if the resulting array is expected to be small, as all the data is loaded into the driver’s memory.
+
      sc.parallelize([10, 1, 2, 9, 3, 4, 5, 6, 7]).takeOrdered(6)
      [1, 2, 3, 4, 5, 6]
      sc.parallelize([10, 1, 2, 9, 3, 4, 5, 6, 7], 2).takeOrdered(6, key=lambda x: -x)
@@ -785,6 +796,7 @@ Note this method should only be used if the resulting array is expected to be sm
 Return a fixed-size sampled subset of this RDD.
 
 Note This method should only be used if the resulting array is expected to be small, as all the data is loaded into the driver’s memory.
+
      rdd = sc.parallelize(range(0, 10))
      len(rdd.takeSample(True, 20, 1))
      20
@@ -808,6 +820,7 @@ Get the top N elements from an RDD.
 
 Note This method should only be used if the resulting array is expected to be small, as all the data is loaded into the driver’s memory.
 Note It returns the list sorted in descending order.
+
      sc.parallelize([10, 4, 2, 12, 3]).top(1)
      [12]
      sc.parallelize([2, 3, 4, 5, 6], 2).top(2)
@@ -819,6 +832,7 @@ Note It returns the list sorted in descending order.
 Aggregates the elements of this RDD in a multi-level tree pattern.
 
 Parameters:	depth – suggested depth of the tree (default: 2)
+
      add = lambda x, y: x + y
      rdd = sc.parallelize([-5, -4, -3, -2, -1, 1, 2, 3, 4], 10)
      rdd.treeAggregate(0, add, add)
@@ -836,6 +850,7 @@ Parameters:	depth – suggested depth of the tree (default: 2)
 Reduces the elements of this RDD in a multi-level tree pattern.
 
 Parameters:	depth – suggested depth of the tree (default: 2)
+
      add = lambda x, y: x + y
      rdd = sc.parallelize([-5, -4, -3, -2, -1, 1, 2, 3, 4], 10)
      rdd.treeReduce(add)
@@ -870,7 +885,7 @@ Return an RDD with the values of each tuple.
 Compute the variance of this RDD’s elements.
 
      sc.parallelize([1, 2, 3]).variance()
-    0.666...
+     0.666...
 
 ###zip(other)
 Zips this RDD with another one, returning key-value pairs with the first element in each RDD second element in each RDD, etc. Assumes that the two RDDs have the same number of partitions and the same number of elements in each partition (e.g. one was made through a map on the other).
