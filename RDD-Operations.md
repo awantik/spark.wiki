@@ -84,6 +84,7 @@ Users provide three functions:
 In addition, users can control the partitioning of the output RDD.
 
 Note V and C can be different – for example, one might group an RDD of type (Int, Int) into an RDD of type (Int, List[Int]).
+
      x = sc.parallelize([("a", 1), ("b", 1), ("a", 1)])
      def add(a, b): return a + str(b)
      sorted(x.combineByKey(str, add, add).collect())
