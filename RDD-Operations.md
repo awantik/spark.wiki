@@ -31,23 +31,25 @@
 ###cache()
 Persist this RDD with the default storage level (MEMORY_ONLY).
 
-cartesian(other)
+###cartesian(other)
 Return the Cartesian product of this RDD and another one, that is, the RDD of all pairs of elements (a, b) where a is in self and b is in other.
 
      rdd = sc.parallelize([1, 2])
      sorted(rdd.cartesian(rdd).collect())
-[(1, 1), (1, 2), (2, 1), (2, 2)]
-checkpoint()
+     [(1, 1), (1, 2), (2, 1), (2, 2)]
+
+###checkpoint()
 Mark this RDD for checkpointing. It will be saved to a file inside the checkpoint directory set with SparkContext.setCheckpointDir() and all references to its parent RDDs will be removed. This function must be called before any job has been executed on this RDD. It is strongly recommended that this RDD is persisted in memory, otherwise saving it on a file will require recomputation.
 
-coalesce(numPartitions, shuffle=False)
+###coalesce(numPartitions, shuffle=False)
 Return a new RDD that is reduced into numPartitions partitions.
 
      sc.parallelize([1, 2, 3, 4, 5], 3).glom().collect()
-[[1], [2, 3], [4, 5]]
+     [[1], [2, 3], [4, 5]]
      sc.parallelize([1, 2, 3, 4, 5], 3).coalesce(1).glom().collect()
-[[1, 2, 3, 4, 5]]
-cogroup(other, numPartitions=None)
+     [[1, 2, 3, 4, 5]]
+
+###cogroup(other, numPartitions=None)
 For each key k in self or other, return a resulting RDD that contains a tuple with the list of values for that key in self as well as other.
 
      x = sc.parallelize([("a", 1), ("b", 4)])
@@ -72,7 +74,6 @@ Note this method should only be used if the resulting data is expected to be sma
 
 ###combineByKey(createCombiner, mergeValue, mergeCombiners, numPartitions=None, partitionFunc)
 * Generic function to combine the elements for each key using a custom set of aggregation functions.
-
 * Turns an RDD[(K, V)] into a result of type RDD[(K, C)], for a “combined type” C.
 
 Users provide three functions:
@@ -112,10 +113,10 @@ The algorithm used is based on streamlib’s implementation of “HyperLogLog in
 Parameters:	relativeSD – Relative accuracy. Smaller values create counters that require more space. It must be greater than 0.000017.
      n = sc.parallelize(range(1000)).map(str).countApproxDistinct()
      900 < n < 1100
-True
+     True
      n = sc.parallelize([i % 20 for i in range(1000)]).countApproxDistinct()
      16 < n < 24
-True
+     True
 
 ###countByKey()
 Count the number of elements for each key, and return the result to the master as a dictionary.
@@ -240,24 +241,27 @@ Return an RDD created by coalescing all elements within each partition into a li
 
      rdd = sc.parallelize([1, 2, 3, 4], 2)
      sorted(rdd.glom().collect())
-[[1, 2], [3, 4]]
-groupBy(f, numPartitions=None, partitionFunc=<function portable_hash at 0x7fc35dbc8e60>)
+     [[1, 2], [3, 4]]
+
+###groupBy(f, numPartitions=None, partitionFunc=<function portable_hash at 0x7fc35dbc8e60>)
 Return an RDD of grouped items.
 
      rdd = sc.parallelize([1, 1, 2, 3, 5, 8])
      result = rdd.groupBy(lambda x: x % 2).collect()
      sorted([(x, sorted(y)) for (x, y) in result])
-[(0, [2, 8]), (1, [1, 1, 3, 5])]
-groupByKey(numPartitions=None, partitionFunc=<function portable_hash at 0x7fc35dbc8e60>)
+     [(0, [2, 8]), (1, [1, 1, 3, 5])]
+
+###groupByKey(numPartitions=None, partitionFunc=<function portable_hash at 0x7fc35dbc8e60>)
 Group the values for each key in the RDD into a single sequence. Hash-partitions the resulting RDD with numPartitions partitions.
 
 Note If you are grouping in order to perform an aggregation (such as a sum or average) over each key, using reduceByKey or aggregateByKey will provide much better performance.
      rdd = sc.parallelize([("a", 1), ("b", 1), ("a", 1)])
      sorted(rdd.groupByKey().mapValues(len).collect())
-[('a', 2), ('b', 1)]
+     [('a', 2), ('b', 1)]
      sorted(rdd.groupByKey().mapValues(list).collect())
-[('a', [1, 1]), ('b', [1])]
-groupWith(other, *others)
+     [('a', [1, 1]), ('b', [1])]
+
+###groupWith(other, *others)
 Alias for cogroup but with support for multiple RDDs.
 
      w = sc.parallelize([("a", 5), ("b", 6)])
@@ -265,8 +269,9 @@ Alias for cogroup but with support for multiple RDDs.
      y = sc.parallelize([("a", 2)])
      z = sc.parallelize([("b", 42)])
      [(x, tuple(map(list, y))) for x, y in sorted(list(w.groupWith(x, y, z).collect()))]
-[('a', ([5], [1], [2], [])), ('b', ([6], [4], [], [42]))]
-histogram(buckets)
+     [('a', ([5], [1], [2], [])), ('b', ([6], [4], [], [42]))]
+
+###histogram(buckets)
 Compute a histogram using the provided buckets. The buckets are all open to the right except for the last which is closed. e.g. [1,10,20,50] means the buckets are [1,10) [10,20) [20,50], which means 1<=x<10, 10<=x<20, 20<=x<=50. And on the input of 1 and 50 we would have a histogram of 1,0,1.
 
 If your histogram is evenly spaced (e.g. [0, 10, 20, 30]), this can be switched from an O(log n) inseration to O(1) per element (where n is the number of buckets).
@@ -279,15 +284,16 @@ The return value is a tuple of buckets and histogram.
 
      rdd = sc.parallelize(range(51))
      rdd.histogram(2)
-([0, 25, 50], [25, 26])
+     ([0, 25, 50], [25, 26])
      rdd.histogram([0, 5, 25, 50])
-([0, 5, 25, 50], [5, 20, 26])
+     ([0, 5, 25, 50], [5, 20, 26])
      rdd.histogram([0, 15, 30, 45, 60])  # evenly spaced buckets
-([0, 15, 30, 45, 60], [15, 15, 15, 6])
+     ([0, 15, 30, 45, 60], [15, 15, 15, 6])
      rdd = sc.parallelize(["ab", "ac", "b", "bd", "ef"])
      rdd.histogram(("a", "b", "c"))
-(('a', 'b', 'c'), [2, 2])
-id()
+     (('a', 'b', 'c'), [2, 2])
+
+###id()
 A unique ID for this RDD (within its SparkContext).
 
 intersection(other)
@@ -297,19 +303,21 @@ Note This method performs a shuffle internally.
      rdd1 = sc.parallelize([1, 10, 2, 3, 4, 5])
      rdd2 = sc.parallelize([1, 6, 2, 3, 7, 8])
      rdd1.intersection(rdd2).collect()
-[1, 2, 3]
-isCheckpointed()
+     [1, 2, 3]
+
+###isCheckpointed()
 Return whether this RDD is checkpointed and materialized, either reliably or locally.
 
-isEmpty()
+###isEmpty()
 Returns true if and only if the RDD contains no elements at all.
 
 Note an RDD may be empty even when it has at least 1 partition.
      sc.parallelize([]).isEmpty()
-True
+     True
      sc.parallelize([1]).isEmpty()
-False
-isLocallyCheckpointed()
+     False
+
+###isLocallyCheckpointed()
 Return whether this RDD is marked for local checkpointing.
 
 Exposed for testing.
@@ -324,21 +332,24 @@ Performs a hash join across the cluster.
      x = sc.parallelize([("a", 1), ("b", 4)])
      y = sc.parallelize([("a", 2), ("a", 3)])
      sorted(x.join(y).collect())
-[('a', (1, 2)), ('a', (1, 3))]
-keyBy(f)
+     [('a', (1, 2)), ('a', (1, 3))]
+
+###keyBy(f)
 Creates tuples of the elements in this RDD by applying f.
 
      x = sc.parallelize(range(0,3)).keyBy(lambda x: x*x)
      y = sc.parallelize(zip(range(0,5), range(0,5)))
      [(x, list(map(list, y))) for x, y in sorted(x.cogroup(y).collect())]
-[(0, [[0], [0]]), (1, [[1], [1]]), (2, [[], [2]]), (3, [[], [3]]), (4, [[2], [4]])]
-keys()
+     [(0, [[0], [0]]), (1, [[1], [1]]), (2, [[], [2]]), (3, [[], [3]]), (4, [[2], [4]])]
+
+###keys()
 Return an RDD with the keys of each tuple.
 
      m = sc.parallelize([(1, 2), (3, 4)]).keys()
      m.collect()
-[1, 3]
-leftOuterJoin(other, numPartitions=None)
+     [1, 3]
+
+###leftOuterJoin(other, numPartitions=None)
 Perform a left outer join of self and other.
 
 For each element (k, v) in self, the resulting RDD will either contain all pairs (k, (v, w)) for w in other, or the pair (k, (v, None)) if no elements in other have key k.
@@ -348,8 +359,9 @@ Hash-partitions the resulting RDD into the given number of partitions.
      x = sc.parallelize([("a", 1), ("b", 4)])
      y = sc.parallelize([("a", 2)])
      sorted(x.leftOuterJoin(y).collect())
-[('a', (1, 2)), ('b', (4, None))]
-localCheckpoint()
+     [('a', (1, 2)), ('b', (4, None))]
+
+###localCheckpoint()
 Mark this RDD for local checkpointing using Spark’s existing caching layer.
 
 This method is for users who wish to truncate RDD lineages while skipping the expensive step of replicating the materialized data in a reliable distributed file system. This is useful for RDDs with long lineages that need to be truncated periodically (e.g. GraphX).
@@ -360,42 +372,46 @@ This is NOT safe to use with dynamic allocation, which removes executors along w
 
 The checkpoint directory set through SparkContext.setCheckpointDir() is not used.
 
-lookup(key)
+###lookup(key)
 Return the list of values in the RDD for key key. This operation is done efficiently if the RDD has a known partitioner by only searching the partition that the key maps to.
 
      l = range(1000)
      rdd = sc.parallelize(zip(l, l), 10)
      rdd.lookup(42)  # slow
-[42]
+     [42]
      sorted = rdd.sortByKey()
      sorted.lookup(42)  # fast
-[42]
+     [42]
      sorted.lookup(1024)
-[]
+     []
      rdd2 = sc.parallelize([(('a', 'b'), 'c')]).groupByKey()
      list(rdd2.lookup(('a', 'b'))[0])
-['c']
-map(f, preservesPartitioning=False)
+     ['c']
+
+###map(f, preservesPartitioning=False)
 Return a new RDD by applying a function to each element of this RDD.
 
      rdd = sc.parallelize(["b", "a", "c"])
      sorted(rdd.map(lambda x: (x, 1)).collect())
-[('a', 1), ('b', 1), ('c', 1)]
-mapPartitions(f, preservesPartitioning=False)
+     [('a', 1), ('b', 1), ('c', 1)]
+
+###mapPartitions(f, preservesPartitioning=False)
 Return a new RDD by applying a function to each partition of this RDD.
 
      rdd = sc.parallelize([1, 2, 3, 4], 2)
      def f(iterator): yield sum(iterator)
      rdd.mapPartitions(f).collect()
-[3, 7]
-mapPartitionsWithIndex(f, preservesPartitioning=False)
+     [3, 7]
+
+###mapPartitionsWithIndex(f, preservesPartitioning=False)
 Return a new RDD by applying a function to each partition of this RDD, while tracking the index of the original partition.
 
      rdd = sc.parallelize([1, 2, 3, 4], 4)
      def f(splitIndex, iterator): yield splitIndex
      rdd.mapPartitionsWithIndex(f).sum()
-6
-mapPartitionsWithSplit(f, preservesPartitioning=False)
+     6
+
+###mapPartitionsWithSplit(f, preservesPartitioning=False)
 Deprecated: use mapPartitionsWithIndex instead.
 
 Return a new RDD by applying a function to each partition of this RDD, while tracking the index of the original partition.
@@ -403,68 +419,77 @@ Return a new RDD by applying a function to each partition of this RDD, while tra
      rdd = sc.parallelize([1, 2, 3, 4], 4)
      def f(splitIndex, iterator): yield splitIndex
      rdd.mapPartitionsWithSplit(f).sum()
-6
-mapValues(f)
+     6
+
+###mapValues(f)
 Pass each value in the key-value pair RDD through a map function without changing the keys; this also retains the original RDD’s partitioning.
 
      x = sc.parallelize([("a", ["apple", "banana", "lemon"]), ("b", ["grapes"])])
      def f(x): return len(x)
      x.mapValues(f).collect()
-[('a', 3), ('b', 1)]
-max(key=None)
+     [('a', 3), ('b', 1)]
+
+###max(key=None)
 Find the maximum item in this RDD.
 
 Parameters:	key – A function used to generate key for comparing
      rdd = sc.parallelize([1.0, 5.0, 43.0, 10.0])
      rdd.max()
-43.0
+     43.0
      rdd.max(key=str)
-5.0
-mean()
+     5.0
+
+###mean()
 Compute the mean of this RDD’s elements.
 
      sc.parallelize([1, 2, 3]).mean()
-2.0
-meanApprox(timeout, confidence=0.95)
+     2.0
+
+###meanApprox(timeout, confidence=0.95)
 Note Experimental
 Approximate operation to return the mean within a timeout or meet the confidence.
 
      rdd = sc.parallelize(range(1000), 10)
      r = sum(range(1000)) / 1000.0
      abs(rdd.meanApprox(1000) - r) / r < 0.05
-True
-min(key=None)
+     True
+
+###min(key=None)
 Find the minimum item in this RDD.
 
 Parameters:	key – A function used to generate key for comparing
      rdd = sc.parallelize([2.0, 5.0, 43.0, 10.0])
      rdd.min()
-2.0
+     2.0
      rdd.min(key=str)
-10.0
-name()
+     10.0
+
+###name()
 Return the name of this RDD.
 
-partitionBy(numPartitions, partitionFunc=<function portable_hash at 0x7fc35dbc8e60>)
+###partitionBy(numPartitions, partitionFunc=<function portable_hash at 0x7fc35dbc8e60>)
 Return a copy of the RDD partitioned using the specified partitioner.
 
      pairs = sc.parallelize([1, 2, 3, 4, 2, 4, 1]).map(lambda x: (x, x))
      sets = pairs.partitionBy(2).glom().collect()
      len(set(sets[0]).intersection(set(sets[1])))
-0
-persist(storageLevel=StorageLevel(False, True, False, False, 1))
+     0
+
+###persist(storageLevel=StorageLevel(False, True, False, False, 1))
 Set this RDD’s storage level to persist its values across operations after the first time it is computed. This can only be used to assign a new storage level if the RDD does not have a storage level set yet. If no storage level is specified defaults to (MEMORY_ONLY).
 
      rdd = sc.parallelize(["b", "a", "c"])
      rdd.persist().is_cached
-True
-pipe(command, env=None, checkCode=False)
+     True
+
+###pipe(command, env=None, checkCode=False)
 Return an RDD created by piping elements to a forked external process.
 
      sc.parallelize(['1', '2', '', '3']).pipe('cat').collect()
-[u'1', u'2', u'', u'3']
+     [u'1', u'2', u'', u'3']
 Parameters:	checkCode – whether or not to check the return value of the shell command.
-randomSplit(weights, seed=None)
+
+###randomSplit(weights, seed=None)
 Randomly splits this RDD with the provided weights.
 
 Parameters:	
@@ -475,12 +500,13 @@ split RDDs in a list
      rdd = sc.parallelize(range(500), 1)
      rdd1, rdd2 = rdd.randomSplit([2, 3], 17)
      len(rdd1.collect() + rdd2.collect())
-500
+     500
      150 < rdd1.count() < 250
-True
+     True
      250 < rdd2.count() < 350
-True
-reduce(f)
+     True
+
+###reduce(f)
 Reduces the elements of this RDD using the specified commutative and associative binary operator. Currently reduces partitions locally.
 
      from operator import add
