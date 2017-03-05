@@ -2,8 +2,6 @@
 * A Resilient Distributed Dataset (RDD), the basic abstraction in Spark. 
 * Represents an immutable, partitioned collection of elements that can be operated on in parallel.
 
-***
-
 ###aggregate(zeroValue, seqOp, combOp)
 * Aggregate the elements of each partition, and then the results for all the partitions, using a given combine functions and a neutral “zero value.”
 
@@ -11,14 +9,12 @@
 
 * The first function (seqOp) can return a different result type, U, than the type of this RDD. Thus, we need one operation for merging a T into an U and one operation for merging two U
 
-     seqOp = (lambda x, y: (x[0] + y, x[1] + 1))
-     combOp = (lambda x, y: (x[0] + y[0], x[1] + y[1]))
-     sc.parallelize([1, 2, 3, 4]).aggregate((0, 0), seqOp, combOp)
-     (10, 4)
-     sc.parallelize([]).aggregate((0, 0), seqOp, combOp)
-     (0, 0)
-
-***
+    seqOp = (lambda x, y: (x[0] + y, x[1] + 1))
+    combOp = (lambda x, y: (x[0] + y[0], x[1] + y[1]))
+    sc.parallelize([1, 2, 3, 4]).aggregate((0, 0), seqOp, combOp)
+    (10, 4)
+    sc.parallelize([]).aggregate((0, 0), seqOp, combOp)
+    (0, 0)
 
 ###aggregateByKey(zeroValue, seqFunc, combFunc, numPartitions=None, partitionFunc)
 * Aggregate the values of each key, using given combine functions and a neutral “zero value”. 
