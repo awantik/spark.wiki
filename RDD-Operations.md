@@ -4,28 +4,31 @@
 
 ***
 
-aggregate(zeroValue, seqOp, combOp)
-Aggregate the elements of each partition, and then the results for all the partitions, using a given combine functions and a neutral “zero value.”
+###aggregate(zeroValue, seqOp, combOp)
+* Aggregate the elements of each partition, and then the results for all the partitions, using a given combine functions and a neutral “zero value.”
 
-The functions op(t1, t2) is allowed to modify t1 and return it as its result value to avoid object allocation; however, it should not modify t2.
+* The functions op(t1, t2) is allowed to modify t1 and return it as its result value to avoid object allocation; however, it should not modify t2.
 
-The first function (seqOp) can return a different result type, U, than the type of this RDD. Thus, we need one operation for merging a T into an U and one operation for merging two U
+* The first function (seqOp) can return a different result type, U, than the type of this RDD. Thus, we need one operation for merging a T into an U and one operation for merging two U
 
      seqOp = (lambda x, y: (x[0] + y, x[1] + 1))
      combOp = (lambda x, y: (x[0] + y[0], x[1] + y[1]))
      sc.parallelize([1, 2, 3, 4]).aggregate((0, 0), seqOp, combOp)
-(10, 4)
+     (10, 4)
      sc.parallelize([]).aggregate((0, 0), seqOp, combOp)
-(0, 0)
+     (0, 0)
 
 ***
 
-aggregateByKey(zeroValue, seqFunc, combFunc, numPartitions=None, partitionFunc=<function portable_hash at 0x7fc35dbc8e60>)
-Aggregate the values of each key, using given combine functions and a neutral “zero value”. This function can return a different result type, U, than the type of the values in this RDD, V. Thus, we need one operation for merging a V into a U and one operation for merging two U’s, The former operation is used for merging values within a partition, and the latter is used for merging values between partitions. To avoid memory allocation, both of these functions are allowed to modify and return their first argument instead of creating a new U.
+###aggregateByKey(zeroValue, seqFunc, combFunc, numPartitions=None, partitionFunc)
+* Aggregate the values of each key, using given combine functions and a neutral “zero value”. 
+* This function can return a different result type, U, than the type of the values in this RDD, V. 
+* Thus, we need one operation for merging a V into a U and one operation for merging two U’s, The former operation is used for merging values within a partition, and the latter is used for merging values between partitions. 
+* To avoid memory allocation, both of these functions are allowed to modify and return their first argument instead of creating a new U.
 
 ***
 
-cache()
+###cache()
 Persist this RDD with the default storage level (MEMORY_ONLY).
 
 cartesian(other)
@@ -50,53 +53,57 @@ For each key k in self or other, return a resulting RDD that contains a tuple wi
      x = sc.parallelize([("a", 1), ("b", 4)])
      y = sc.parallelize([("a", 2)])
      [(x, tuple(map(list, y))) for x, y in sorted(list(x.cogroup(y).collect()))]
-[('a', ([1], [2])), ('b', ([4], []))]
-collect()
+     [('a', ([1], [2])), ('b', ([4], []))]
+
+###collect()
 Return a list that contains all of the elements in this RDD.
 
 Note This method should only be used if the resulting array is expected to be small, as all the data is loaded into the driver’s memory.
-collectAsMap()
+
+###collectAsMap()
 Return the key-value pairs in this RDD to the master as a dictionary.
 
 Note this method should only be used if the resulting data is expected to be small, as all the data is loaded into the driver’s memory.
      m = sc.parallelize([(1, 2), (3, 4)]).collectAsMap()
      m[1]
-2
+     2
      m[3]
-4
-combineByKey(createCombiner, mergeValue, mergeCombiners, numPartitions=None, partitionFunc=<function portable_hash at 0x7fc35dbc8e60>)
-Generic function to combine the elements for each key using a custom set of aggregation functions.
+     4
 
-Turns an RDD[(K, V)] into a result of type RDD[(K, C)], for a “combined type” C.
+###combineByKey(createCombiner, mergeValue, mergeCombiners, numPartitions=None, partitionFunc)
+* Generic function to combine the elements for each key using a custom set of aggregation functions.
+
+* Turns an RDD[(K, V)] into a result of type RDD[(K, C)], for a “combined type” C.
 
 Users provide three functions:
 
-createCombiner, which turns a V into a C (e.g., creates a one-element list)
-mergeValue, to merge a V into a C (e.g., adds it to the end of a list)
-mergeCombiners, to combine two C’s into a single one.
+* createCombiner, which turns a V into a C (e.g., creates a one-element list)
+* mergeValue, to merge a V into a C (e.g., adds it to the end of a list)
+* mergeCombiners, to combine two C’s into a single one.
 In addition, users can control the partitioning of the output RDD.
 
 Note V and C can be different – for example, one might group an RDD of type (Int, Int) into an RDD of type (Int, List[Int]).
      x = sc.parallelize([("a", 1), ("b", 1), ("a", 1)])
      def add(a, b): return a + str(b)
      sorted(x.combineByKey(str, add, add).collect())
-[('a', '11'), ('b', '1')]
-context
-The SparkContext that this RDD was created on.
+     [('a', '11'), ('b', '1')]
 
-count()
+
+###count()
 Return the number of elements in this RDD.
 
      sc.parallelize([2, 3, 4]).count()
-3
-countApprox(timeout, confidence=0.95)
+     3
+
+###countApprox(timeout, confidence=0.95)
 Note Experimental
 Approximate version of count() that returns a potentially incomplete result within a timeout, even if not all tasks have finished.
 
      rdd = sc.parallelize(range(1000), 10)
      rdd.countApprox(1000, 1.0)
-1000
-countApproxDistinct(relativeSD=0.05)
+     1000
+
+###countApproxDistinct(relativeSD=0.05)
 Note Experimental
 Return approximate number of distinct elements in the RDD.
 
@@ -109,53 +116,58 @@ True
      n = sc.parallelize([i % 20 for i in range(1000)]).countApproxDistinct()
      16 < n < 24
 True
-countByKey()
+
+###countByKey()
 Count the number of elements for each key, and return the result to the master as a dictionary.
 
      rdd = sc.parallelize([("a", 1), ("b", 1), ("a", 1)])
      sorted(rdd.countByKey().items())
-[('a', 2), ('b', 1)]
-countByValue()
+     [('a', 2), ('b', 1)]
+
+###countByValue()
 Return the count of each unique value in this RDD as a dictionary of (value, count) pairs.
 
      sorted(sc.parallelize([1, 2, 1, 2, 2], 2).countByValue().items())
-[(1, 2), (2, 3)]
-distinct(numPartitions=None)
+     [(1, 2), (2, 3)]
+
+###distinct(numPartitions=None)
 Return a new RDD containing the distinct elements in this RDD.
 
      sorted(sc.parallelize([1, 1, 2, 3]).distinct().collect())
-[1, 2, 3]
-filter(f)
+     [1, 2, 3]
+
+###filter(f)
 Return a new RDD containing only the elements that satisfy a predicate.
 
      rdd = sc.parallelize([1, 2, 3, 4, 5])
      rdd.filter(lambda x: x % 2 == 0).collect()
-[2, 4]
-first()
+     [2, 4]
+
+###first()
 Return the first element in this RDD.
 
      sc.parallelize([2, 3, 4]).first()
-2
+     2
      sc.parallelize([]).first()
-Traceback (most recent call last):
-    ...
-ValueError: RDD is empty
-flatMap(f, preservesPartitioning=False)
+
+###flatMap(f, preservesPartitioning=False)
 Return a new RDD by first applying a function to all elements of this RDD, and then flattening the results.
 
      rdd = sc.parallelize([2, 3, 4])
      sorted(rdd.flatMap(lambda x: range(1, x)).collect())
-[1, 1, 1, 2, 2, 3]
+     [1, 1, 1, 2, 2, 3]
      sorted(rdd.flatMap(lambda x: [(x, x), (x, x)]).collect())
-[(2, 2), (2, 2), (3, 3), (3, 3), (4, 4), (4, 4)]
-flatMapValues(f)
+     [(2, 2), (2, 2), (3, 3), (3, 3), (4, 4), (4, 4)]
+
+###flatMapValues(f)
 Pass each value in the key-value pair RDD through a flatMap function without changing the keys; this also retains the original RDD’s partitioning.
 
      x = sc.parallelize([("a", ["x", "y", "z"]), ("b", ["p", "r"])])
      def f(x): return x
      x.flatMapValues(f).collect()
-[('a', 'x'), ('a', 'y'), ('a', 'z'), ('b', 'p'), ('b', 'r')]
-fold(zeroValue, op)
+     [('a', 'x'), ('a', 'y'), ('a', 'z'), ('b', 'p'), ('b', 'r')]
+
+###fold(zeroValue, op)
 Aggregate the elements of each partition, and then the results for all the partitions, using a given associative function and a neutral “zero value.”
 
 The function op(t1, t2) is allowed to modify t1 and return it as its result value to avoid object allocation; however, it should not modify t2.
@@ -164,27 +176,31 @@ This behaves somewhat differently from fold operations implemented for non-distr
 
      from operator import add
      sc.parallelize([1, 2, 3, 4, 5]).fold(0, add)
-15
-foldByKey(zeroValue, func, numPartitions=None, partitionFunc=<function portable_hash at 0x7fc35dbc8e60>)
+     15
+
+###foldByKey(zeroValue, func, numPartitions=None, partitionFunc=<function portable_hash at 0x7fc35dbc8e60>)
 Merge the values for each key using an associative function “func” and a neutral “zeroValue” which may be added to the result an arbitrary number of times, and must not change the result (e.g., 0 for addition, or 1 for multiplication.).
 
      rdd = sc.parallelize([("a", 1), ("b", 1), ("a", 1)])
      from operator import add
      sorted(rdd.foldByKey(0, add).collect())
-[('a', 2), ('b', 1)]
-foreach(f)
+     [('a', 2), ('b', 1)]
+
+###foreach(f)
 Applies a function to all elements of this RDD.
 
      def f(x): print(x)
      sc.parallelize([1, 2, 3, 4, 5]).foreach(f)
-foreachPartition(f)
+
+###foreachPartition(f)
 Applies a function to each partition of this RDD.
 
      def f(iterator):
-...     for x in iterator:
-...          print(x)
+       for x in iterator:
+             print(x)
      sc.parallelize([1, 2, 3, 4, 5]).foreachPartition(f)
-fullOuterJoin(other, numPartitions=None)
+
+###fullOuterJoin(other, numPartitions=None)
 Perform a right outer join of self and other.
 
 For each element (k, v) in self, the resulting RDD will either contain all pairs (k, (v, w)) for w in other, or the pair (k, (v, None)) if no elements in other have key k.
@@ -196,24 +212,27 @@ Hash-partitions the resulting RDD into the given number of partitions.
      x = sc.parallelize([("a", 1), ("b", 4)])
      y = sc.parallelize([("a", 2), ("c", 8)])
      sorted(x.fullOuterJoin(y).collect())
-[('a', (1, 2)), ('b', (4, None)), ('c', (None, 8))]
-getCheckpointFile()
+     [('a', (1, 2)), ('b', (4, None)), ('c', (None, 8))]
+
+###getCheckpointFile()
 Gets the name of the file to which this RDD was checkpointed
 
 Not defined if RDD is checkpointed locally.
 
-getNumPartitions()
+###getNumPartitions()
 Returns the number of partitions in RDD
 
      rdd = sc.parallelize([1, 2, 3, 4], 2)
      rdd.getNumPartitions()
-2
-getStorageLevel()
+     2
+
+###getStorageLevel()
 Get the RDD’s current storage level.
 
      rdd1 = sc.parallelize([1,2])
      rdd1.getStorageLevel()
-StorageLevel(False, False, False, False, 1)
+
+###StorageLevel(False, False, False, False, 1)
      print(rdd1.getStorageLevel())
 Serialized 1x Replicated
 glom()
