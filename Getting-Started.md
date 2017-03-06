@@ -13,8 +13,8 @@ Import some Spark classes into your program. Add the following line:
 * SparkContext - tells Spark how to access a cluster. 
 * SparkConf - required to build SparkContext object that contains information about your application.
 
-> conf = SparkConf().setAppName(appName).setMaster(master)
-> sc = SparkContext(conf=conf)
+    conf = SparkConf().setAppName(appName).setMaster(master)
+    sc = SparkContext(conf=conf)
 
 * The **appName** parameter is a name for your application to show on the cluster UI. 
 * The **master** is a Spark, Mesos or YARN cluster URL, or a special “local” string to run in local mode.
