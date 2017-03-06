@@ -9,7 +9,7 @@
 
 ###Two Types of operations
 * Transformation - Returns new RDD. It is lazy operation - execution of transformation is delayed until it finds any action associated. 
-* Action - This is a terminal state. Action can return num,collection etc.
+* Action - This is a terminal state. Action can return num,collection etc.It won't return RDD.
 
 ###Understanding Spark Distributed Environmant
 ![driver executor](http://spark.apache.org/docs/latest/img/cluster-overview.png)
