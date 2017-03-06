@@ -85,14 +85,6 @@ Return the number of elements in this RDD.
      sc.parallelize([2, 3, 4]).count()
      3
 
-###countApprox(timeout, confidence=0.95)
-Note Experimental
-Approximate version of count() that returns a potentially incomplete result within a timeout, even if not all tasks have finished.
-
-     rdd = sc.parallelize(range(1000), 10)
-     rdd.countApprox(1000, 1.0)
-     1000
-
 ###countByKey()
 Count the number of elements for each key, and return the result to the master as a dictionary.
 
@@ -267,32 +259,11 @@ Alias for cogroup but with support for multiple RDDs.
      [(x, tuple(map(list, y))) for x, y in sorted(list(w.groupWith(x, y, z).collect()))]
      [('a', ([5], [1], [2], [])), ('b', ([6], [4], [], [42]))]
 
-###histogram(buckets)
-Compute a histogram using the provided buckets. The buckets are all open to the right except for the last which is closed. e.g. [1,10,20,50] means the buckets are [1,10) [10,20) [20,50], which means 1<=x<10, 10<=x<20, 20<=x<=50. And on the input of 1 and 50 we would have a histogram of 1,0,1.
-
-If your histogram is evenly spaced (e.g. [0, 10, 20, 30]), this can be switched from an O(log n) inseration to O(1) per element (where n is the number of buckets).
-
-Buckets must be sorted, not contain any duplicates, and have at least two elements.
-
-If buckets is a number, it will generate buckets which are evenly spaced between the minimum and maximum of the RDD. For example, if the min value is 0 and the max is 100, given buckets as 2, the resulting buckets will be [0,50) [50,100]. buckets must be at least 1. An exception is raised if the RDD contains infinity. If the elements in the RDD do not vary (max == min), a single bucket will be used.
-
-The return value is a tuple of buckets and histogram.
-
-     rdd = sc.parallelize(range(51))
-     rdd.histogram(2)
-     ([0, 25, 50], [25, 26])
-     rdd.histogram([0, 5, 25, 50])
-     ([0, 5, 25, 50], [5, 20, 26])
-     rdd.histogram([0, 15, 30, 45, 60])  # evenly spaced buckets
-     ([0, 15, 30, 45, 60], [15, 15, 15, 6])
-     rdd = sc.parallelize(["ab", "ac", "b", "bd", "ef"])
-     rdd.histogram(("a", "b", "c"))
-     (('a', 'b', 'c'), [2, 2])
 
 ###id()
 A unique ID for this RDD (within its SparkContext).
 
-intersection(other)
+###intersection(other)
 Return the intersection of this RDD and another one. The output will not contain any duplicate elements, even if the input RDDs did.
 
 Note This method performs a shuffle internally.
@@ -301,6 +272,12 @@ Note This method performs a shuffle internally.
      rdd2 = sc.parallelize([1, 6, 2, 3, 7, 8])
      rdd1.intersection(rdd2).collect()
      [1, 2, 3]
+
+###checkpoint()
+Mark this RDD for checkpointing. It will be saved to a file inside the checkpoint directory set with SparkContext.setCheckpointDir() and all references to its parent RDDs will be removed. This function must be called before any job has been executed on this RDD. It is strongly recommended that this RDD is persisted in memory, otherwise saving it on a file will require recomputation.
+
+###setCheckpointDir(dirName)
+Set the directory under which RDDs are going to be checkpointed. The directory must be a HDFS path if running on a cluster.
 
 ###isCheckpointed()
 Return whether this RDD is checkpointed and materialized, either reliably or locally.
@@ -320,7 +297,7 @@ Return whether this RDD is marked for local checkpointing.
 
 Exposed for testing.
 
-join(other, numPartitions=None)
+###join(other, numPartitions=None)
 Return an RDD containing all pairs of elements with matching keys in self and other.
 
 Each pair of elements will be returned as a (k, (v1, v2)) tuple, where (k, v1) is in self and (k, v2) is in other.
