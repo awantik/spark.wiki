@@ -1,6 +1,18 @@
 ###pyspark.RDD
 * A Resilient Distributed Dataset (RDD), the basic abstraction in Spark. 
-* Represents an immutable, partitioned collection of elements that can be operated on in parallel.
+* Represents a virtual, immutable, partitioned collection of elements that can be operated on in parallel.
+
+###Ways of creating RDD
+* From collection or inbuilt data-structures - parallelize()
+* From external files like csv, exel, json, parquet - spark.read.csv() / textFile()
+* From Streams like twitter, kafka - spark.streams.read()
+
+###Two Types of operations
+* Transformation - Returns new RDD. It is lazy operation - execution of transformation is delayed until it finds any action associated. 
+* Action - This is a terminal state. Action can return num,collection etc.
+
+###Understanding Spark Distributed Environmant
+[driver-executor](http://spark.apache.org/docs/latest/img/cluster-overview.png)
 
 ###aggregate(zeroValue, seqOp, combOp)
 * Aggregate the elements of each partition, and then the results for all the partitions, using a given combine functions and a neutral “zero value.”
