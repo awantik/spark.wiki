@@ -14,25 +14,7 @@
 ###Understanding Spark Distributed Environmant
 ![driver executor](http://spark.apache.org/docs/latest/img/cluster-overview.png)
 
-###aggregate(zeroValue, seqOp, combOp)
-* Aggregate the elements of each partition, and then the results for all the partitions, using a given combine functions and a neutral “zero value.”
 
-* The functions op(t1, t2) is allowed to modify t1 and return it as its result value to avoid object allocation; however, it should not modify t2.
-
-* The first function (seqOp) can return a different result type, U, than the type of this RDD. Thus, we need one operation for merging a T into an U and one operation for merging two U
-
-    seqOp = (lambda x, y: (x[0] + y, x[1] + 1))
-    combOp = (lambda x, y: (x[0] + y[0], x[1] + y[1]))
-    sc.parallelize([1, 2, 3, 4]).aggregate((0, 0), seqOp, combOp)
-    (10, 4)
-    sc.parallelize([]).aggregate((0, 0), seqOp, combOp)
-    (0, 0)
-
-###aggregateByKey(zeroValue, seqFunc, combFunc, numPartitions=None, partitionFunc)
-* Aggregate the values of each key, using given combine functions and a neutral “zero value”. 
-* This function can return a different result type, U, than the type of the values in this RDD, V. 
-* Thus, we need one operation for merging a V into a U and one operation for merging two U’s, The former operation is used for merging values within a partition, and the latter is used for merging values between partitions. 
-* To avoid memory allocation, both of these functions are allowed to modify and return their first argument instead of creating a new U.
 
 ###cache()
 Persist this RDD with the default storage level (MEMORY_ONLY).
@@ -43,9 +25,6 @@ Return the Cartesian product of this RDD and another one, that is, the RDD of al
      rdd = sc.parallelize([1, 2])
      sorted(rdd.cartesian(rdd).collect())
      [(1, 1), (1, 2), (2, 1), (2, 2)]
-
-###checkpoint()
-Mark this RDD for checkpointing. It will be saved to a file inside the checkpoint directory set with SparkContext.setCheckpointDir() and all references to its parent RDDs will be removed. This function must be called before any job has been executed on this RDD. It is strongly recommended that this RDD is persisted in memory, otherwise saving it on a file will require recomputation.
 
 ###glom()
 Create array for data in different partitions.
@@ -257,6 +236,26 @@ Note If you are grouping in order to perform an aggregation (such as a sum or av
      [('a', 2), ('b', 1)]
      sorted(rdd.groupByKey().mapValues(list).collect())
      [('a', [1, 1]), ('b', [1])]
+
+###aggregate(zeroValue, seqOp, combOp)
+* Aggregate the elements of each partition, and then the results for all the partitions, using a given combine functions and a neutral “zero value.”
+
+* The functions op(t1, t2) is allowed to modify t1 and return it as its result value to avoid object allocation; however, it should not modify t2.
+
+* The first function (seqOp) can return a different result type, U, than the type of this RDD. Thus, we need one operation for merging a T into an U and one operation for merging two U
+
+    seqOp = (lambda x, y: (x[0] + y, x[1] + 1))
+    combOp = (lambda x, y: (x[0] + y[0], x[1] + y[1]))
+    sc.parallelize([1, 2, 3, 4]).aggregate((0, 0), seqOp, combOp)
+    (10, 4)
+    sc.parallelize([]).aggregate((0, 0), seqOp, combOp)
+    (0, 0)
+
+###aggregateByKey(zeroValue, seqFunc, combFunc, numPartitions=None, partitionFunc)
+* Aggregate the values of each key, using given combine functions and a neutral “zero value”. 
+* This function can return a different result type, U, than the type of the values in this RDD, V. 
+* Thus, we need one operation for merging a V into a U and one operation for merging two U’s, The former operation is used for merging values within a partition, and the latter is used for merging values between partitions. 
+* To avoid memory allocation, both of these functions are allowed to modify and return their first argument instead of creating a new U.
 
 ###groupWith(other, *others)
 Alias for cogroup but with support for multiple RDDs.
