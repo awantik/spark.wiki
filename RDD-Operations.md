@@ -34,8 +34,6 @@
 * Thus, we need one operation for merging a V into a U and one operation for merging two U’s, The former operation is used for merging values within a partition, and the latter is used for merging values between partitions. 
 * To avoid memory allocation, both of these functions are allowed to modify and return their first argument instead of creating a new U.
 
-***
-
 ###cache()
 Persist this RDD with the default storage level (MEMORY_ONLY).
 
@@ -48,6 +46,9 @@ Return the Cartesian product of this RDD and another one, that is, the RDD of al
 
 ###checkpoint()
 Mark this RDD for checkpointing. It will be saved to a file inside the checkpoint directory set with SparkContext.setCheckpointDir() and all references to its parent RDDs will be removed. This function must be called before any job has been executed on this RDD. It is strongly recommended that this RDD is persisted in memory, otherwise saving it on a file will require recomputation.
+
+###glom()
+Create array for data in different partitions.
 
 ###coalesce(numPartitions, shuffle=False)
 Return a new RDD that is reduced into numPartitions partitions.
@@ -62,18 +63,18 @@ For each key k in self or other, return a resulting RDD that contains a tuple wi
 
      x = sc.parallelize([("a", 1), ("b", 4)])
      y = sc.parallelize([("a", 2)])
-     [(x, tuple(map(list, y))) for x, y in sorted(list(x.cogroup(y).collect()))]
+     [(a, tuple(map(list, b))) for a, b in x.cogroup(y).collect()]
      [('a', ([1], [2])), ('b', ([4], []))]
 
 ###collect()
 Return a list that contains all of the elements in this RDD.
 
-Note This method should only be used if the resulting array is expected to be small, as all the data is loaded into the driver’s memory.
+_Note This method should only be used if the resulting array is expected to be small, as all the data is loaded into the driver’s memory._
 
 ###collectAsMap()
 Return the key-value pairs in this RDD to the master as a dictionary.
 
-Note this method should only be used if the resulting data is expected to be small, as all the data is loaded into the driver’s memory.
+_Note this method should only be used if the resulting data is expected to be small, as all the data is loaded into the driver’s memory._
      m = sc.parallelize([(1, 2), (3, 4)]).collectAsMap()
      m[1]
      2
