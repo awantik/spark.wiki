@@ -1,5 +1,5 @@
 1. [Introduction to Spark](https://github.com/awantik/spark/wiki/Introduction-to-Spark)
 2. [Getting Started](https://github.com/awantik/spark/wiki/Getting-Started)
 3. [RDD](https://github.com/awantik/spark/wiki/Resilient-Distributed-Datasets-(RDDs))
-4. [RDD Ops](https://github.com/awantik/spark/wiki/RDD---Operations)
+4. [RDD Ops](https://github.com/awantik/spark/wiki/RDD-Operations)
 5. [RDD KeyValue Pairs](https://github.com/awantik/spark/wiki/RDD---KeyValue-Pairs)
