@@ -12,7 +12,7 @@
 * Action - This is a terminal state. Action can return num,collection etc.
 
 ###Understanding Spark Distributed Environmant
-[driver-executor](http://spark.apache.org/docs/latest/img/cluster-overview.png)
+![driver executor](http://spark.apache.org/docs/latest/img/cluster-overview.png)
 
 ###aggregate(zeroValue, seqOp, combOp)
 * Aggregate the elements of each partition, and then the results for all the partitions, using a given combine functions and a neutral “zero value.”
