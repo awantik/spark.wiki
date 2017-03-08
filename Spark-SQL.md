@@ -16,7 +16,7 @@ The entry point to programming Spark with the Dataset and DataFrame API.
 
 A SparkSession can be used create DataFrame, register DataFrame as tables, execute SQL over tables, cache tables, and read parquet files. To create a SparkSession, use the following builder pattern:
 
->>> spark = SparkSession.builder \
+     spark = SparkSession.builder \
 ...     .master("local") \
 ...     .appName("Word Count") \
 ...     .config("spark.some.config.option", "some-value") \
@@ -37,12 +37,12 @@ Sets a config option. Options set using this method are automatically propagated
 
 For an existing SparkConf, use conf parameter.
 
->>> from pyspark.conf import SparkConf
->>> SparkSession.builder.config(conf=SparkConf())
+     from pyspark.conf import SparkConf
+     SparkSession.builder.config(conf=SparkConf())
 <pyspark.sql.session...
 For a (key, value) pair, you can omit parameter names.
 
->>> SparkSession.builder.config("spark.some.config.option", "some-value")
+     SparkSession.builder.config("spark.some.config.option", "some-value")
 <pyspark.sql.session...
 Parameters:	
 key – a key name string for configuration property
@@ -60,15 +60,15 @@ Gets an existing SparkSession or, if there is no existing one, creates a new one
 
 This method first checks whether there is a valid global default SparkSession, and if yes, return that one. If no valid global default SparkSession exists, the method creates a new SparkSession and assigns the newly created SparkSession as the global default.
 
->>> s1 = SparkSession.builder.config("k1", "v1").getOrCreate()
->>> s1.conf.get("k1") == s1.sparkContext.getConf().get("k1") == "v1"
+     s1 = SparkSession.builder.config("k1", "v1").getOrCreate()
+     s1.conf.get("k1") == s1.sparkContext.getConf().get("k1") == "v1"
 True
 In case an existing SparkSession is returned, the config options specified in this builder will be applied to the existing SparkSession.
 
->>> s2 = SparkSession.builder.config("k2", "v2").getOrCreate()
->>> s1.conf.get("k1") == s2.conf.get("k1")
+     s2 = SparkSession.builder.config("k2", "v2").getOrCreate()
+     s1.conf.get("k1") == s2.conf.get("k1")
 True
->>> s1.conf.get("k2") == s2.conf.get("k2")
+     s1.conf.get("k2") == s2.conf.get("k2")
 True
 New in version 2.0.
 
@@ -110,43 +110,43 @@ Returns:
 DataFrame
 Changed in version 2.0: The schema parameter can be a DataType or a datatype string after 2.0. If it’s not a StructType, it will be wrapped into a StructType and each record will also be wrapped into a tuple.
 
->>> l = [('Alice', 1)]
->>> spark.createDataFrame(l).collect()
+     l = [('Alice', 1)]
+     spark.createDataFrame(l).collect()
 [Row(_1=u'Alice', _2=1)]
->>> spark.createDataFrame(l, ['name', 'age']).collect()
+     spark.createDataFrame(l, ['name', 'age']).collect()
 [Row(name=u'Alice', age=1)]
->>> d = [{'name': 'Alice', 'age': 1}]
->>> spark.createDataFrame(d).collect()
+     d = [{'name': 'Alice', 'age': 1}]
+     spark.createDataFrame(d).collect()
 [Row(age=1, name=u'Alice')]
->>> rdd = sc.parallelize(l)
->>> spark.createDataFrame(rdd).collect()
+     rdd = sc.parallelize(l)
+     spark.createDataFrame(rdd).collect()
 [Row(_1=u'Alice', _2=1)]
->>> df = spark.createDataFrame(rdd, ['name', 'age'])
->>> df.collect()
+     df = spark.createDataFrame(rdd, ['name', 'age'])
+     df.collect()
 [Row(name=u'Alice', age=1)]
->>> from pyspark.sql import Row
->>> Person = Row('name', 'age')
->>> person = rdd.map(lambda r: Person(*r))
->>> df2 = spark.createDataFrame(person)
->>> df2.collect()
+     from pyspark.sql import Row
+     Person = Row('name', 'age')
+     person = rdd.map(lambda r: Person(*r))
+     df2 = spark.createDataFrame(person)
+     df2.collect()
 [Row(name=u'Alice', age=1)]
->>> from pyspark.sql.types import *
->>> schema = StructType([
+     from pyspark.sql.types import *
+     schema = StructType([
 ...    StructField("name", StringType(), True),
 ...    StructField("age", IntegerType(), True)])
->>> df3 = spark.createDataFrame(rdd, schema)
->>> df3.collect()
+     df3 = spark.createDataFrame(rdd, schema)
+     df3.collect()
 [Row(name=u'Alice', age=1)]
->>> spark.createDataFrame(df.toPandas()).collect()  
+     spark.createDataFrame(df.toPandas()).collect()  
 [Row(name=u'Alice', age=1)]
->>> spark.createDataFrame(pandas.DataFrame([[1, 2]])).collect()  
+     spark.createDataFrame(pandas.DataFrame([[1, 2]])).collect()  
 [Row(0=1, 1=2)]
->>> spark.createDataFrame(rdd, "a: string, b: int").collect()
+     spark.createDataFrame(rdd, "a: string, b: int").collect()
 [Row(a=u'Alice', b=1)]
->>> rdd = rdd.map(lambda row: row[1])
->>> spark.createDataFrame(rdd, "int").collect()
+     rdd = rdd.map(lambda row: row[1])
+     spark.createDataFrame(rdd, "int").collect()
 [Row(value=1)]
->>> spark.createDataFrame(rdd, "boolean").collect() 
+     spark.createDataFrame(rdd, "boolean").collect() 
 Traceback (most recent call last):
     ...
 Py4JJavaError: ...
@@ -167,11 +167,11 @@ step – the incremental step (default: 1)
 numPartitions – the number of partitions of the DataFrame
 Returns:	
 DataFrame
->>> spark.range(1, 7, 2).collect()
+     spark.range(1, 7, 2).collect()
 [Row(id=1), Row(id=3), Row(id=5)]
 If only one argument is specified, it will be used as the end value.
 
->>> spark.range(3).collect()
+     spark.range(3).collect()
 [Row(id=0), Row(id=1), Row(id=2)]
 New in version 2.0.
 
@@ -197,9 +197,9 @@ SparkSession.sql(sqlQuery)
 Returns a DataFrame representing the result of the given query.
 
 Returns:	DataFrame
->>> df.createOrReplaceTempView("table1")
->>> df2 = spark.sql("SELECT field1 AS f1, field2 as f2 from table1")
->>> df2.collect()
+     df.createOrReplaceTempView("table1")
+     df2 = spark.sql("SELECT field1 AS f1, field2 as f2 from table1")
+     df2.collect()
 [Row(f1=1, f2=u'row1'), Row(f1=2, f2=u'row2'), Row(f1=3, f2=u'row3')]
 New in version 2.0.
 
@@ -219,9 +219,9 @@ SparkSession.table(tableName)
 Returns the specified table as a DataFrame.
 
 Returns:	DataFrame
->>> df.createOrReplaceTempView("table1")
->>> df2 = spark.table("table1")
->>> sorted(df.collect()) == sorted(df2.collect())
+     df.createOrReplaceTempView("table1")
+     df2 = spark.table("table1")
+     sorted(df.collect()) == sorted(df2.collect())
 True
 New in version 2.0.
 
@@ -276,43 +276,43 @@ Returns:
 DataFrame
 Changed in version 2.0: The schema parameter can be a DataType or a datatype string after 2.0. If it’s not a StructType, it will be wrapped into a StructType and each record will also be wrapped into a tuple.
 
->>> l = [('Alice', 1)]
->>> sqlContext.createDataFrame(l).collect()
+     l = [('Alice', 1)]
+     sqlContext.createDataFrame(l).collect()
 [Row(_1=u'Alice', _2=1)]
->>> sqlContext.createDataFrame(l, ['name', 'age']).collect()
+     sqlContext.createDataFrame(l, ['name', 'age']).collect()
 [Row(name=u'Alice', age=1)]
->>> d = [{'name': 'Alice', 'age': 1}]
->>> sqlContext.createDataFrame(d).collect()
+     d = [{'name': 'Alice', 'age': 1}]
+     sqlContext.createDataFrame(d).collect()
 [Row(age=1, name=u'Alice')]
->>> rdd = sc.parallelize(l)
->>> sqlContext.createDataFrame(rdd).collect()
+     rdd = sc.parallelize(l)
+     sqlContext.createDataFrame(rdd).collect()
 [Row(_1=u'Alice', _2=1)]
->>> df = sqlContext.createDataFrame(rdd, ['name', 'age'])
->>> df.collect()
+     df = sqlContext.createDataFrame(rdd, ['name', 'age'])
+     df.collect()
 [Row(name=u'Alice', age=1)]
->>> from pyspark.sql import Row
->>> Person = Row('name', 'age')
->>> person = rdd.map(lambda r: Person(*r))
->>> df2 = sqlContext.createDataFrame(person)
->>> df2.collect()
+     from pyspark.sql import Row
+     Person = Row('name', 'age')
+     person = rdd.map(lambda r: Person(*r))
+     df2 = sqlContext.createDataFrame(person)
+     df2.collect()
 [Row(name=u'Alice', age=1)]
->>> from pyspark.sql.types import *
->>> schema = StructType([
+     from pyspark.sql.types import *
+     schema = StructType([
 ...    StructField("name", StringType(), True),
 ...    StructField("age", IntegerType(), True)])
->>> df3 = sqlContext.createDataFrame(rdd, schema)
->>> df3.collect()
+     df3 = sqlContext.createDataFrame(rdd, schema)
+     df3.collect()
 [Row(name=u'Alice', age=1)]
->>> sqlContext.createDataFrame(df.toPandas()).collect()  
+     sqlContext.createDataFrame(df.toPandas()).collect()  
 [Row(name=u'Alice', age=1)]
->>> sqlContext.createDataFrame(pandas.DataFrame([[1, 2]])).collect()  
+     sqlContext.createDataFrame(pandas.DataFrame([[1, 2]])).collect()  
 [Row(0=1, 1=2)]
->>> sqlContext.createDataFrame(rdd, "a: string, b: int").collect()
+     sqlContext.createDataFrame(rdd, "a: string, b: int").collect()
 [Row(a=u'Alice', b=1)]
->>> rdd = rdd.map(lambda row: row[1])
->>> sqlContext.createDataFrame(rdd, "int").collect()
+     rdd = rdd.map(lambda row: row[1])
+     sqlContext.createDataFrame(rdd, "int").collect()
 [Row(value=1)]
->>> sqlContext.createDataFrame(rdd, "boolean").collect() 
+     sqlContext.createDataFrame(rdd, "boolean").collect() 
 Traceback (most recent call last):
     ...
 Py4JJavaError: ...
@@ -333,8 +333,8 @@ New in version 1.3.
 dropTempTable(tableName)
 Remove the temp table from catalog.
 
->>> sqlContext.registerDataFrameAsTable(df, "table1")
->>> sqlContext.dropTempTable("table1")
+     sqlContext.registerDataFrameAsTable(df, "table1")
+     sqlContext.dropTempTable("table1")
 New in version 1.6.
 
 getConf(key, defaultValue=None)
@@ -342,12 +342,12 @@ Returns the value of Spark SQL configuration property for the given key.
 
 If the key is not set and defaultValue is not None, return defaultValue. If the key is not set and defaultValue is None, return the system default value.
 
->>> sqlContext.getConf("spark.sql.shuffle.partitions")
+     sqlContext.getConf("spark.sql.shuffle.partitions")
 u'200'
->>> sqlContext.getConf("spark.sql.shuffle.partitions", u"10")
+     sqlContext.getConf("spark.sql.shuffle.partitions", u"10")
 u'10'
->>> sqlContext.setConf("spark.sql.shuffle.partitions", u"50")
->>> sqlContext.getConf("spark.sql.shuffle.partitions", u"10")
+     sqlContext.setConf("spark.sql.shuffle.partitions", u"50")
+     sqlContext.getConf("spark.sql.shuffle.partitions", u"10")
 u'50'
 New in version 1.3.
 
@@ -372,11 +372,11 @@ step – the incremental step (default: 1)
 numPartitions – the number of partitions of the DataFrame
 Returns:	
 DataFrame
->>> sqlContext.range(1, 7, 2).collect()
+     sqlContext.range(1, 7, 2).collect()
 [Row(id=1), Row(id=3), Row(id=5)]
 If only one argument is specified, it will be used as the end value.
 
->>> sqlContext.range(3).collect()
+     sqlContext.range(3).collect()
 [Row(id=0), Row(id=1), Row(id=2)]
 New in version 1.4.
 
@@ -391,8 +391,8 @@ Returns a DataStreamReader that can be used to read data streams as a streaming 
 
 Note Experimental.
 Returns:	DataStreamReader
->>> text_sdf = sqlContext.readStream.text(tempfile.mkdtemp())
->>> text_sdf.isStreaming
+     text_sdf = sqlContext.readStream.text(tempfile.mkdtemp())
+     text_sdf.isStreaming
 True
 New in version 2.0.
 
@@ -401,7 +401,7 @@ Registers the given DataFrame as a temporary table in the catalog.
 
 Temporary tables exist only during the lifetime of this instance of SQLContext.
 
->>> sqlContext.registerDataFrameAsTable(df, "table1")
+     sqlContext.registerDataFrameAsTable(df, "table1")
 New in version 1.3.
 
 registerFunction(name, f, returnType=StringType)
@@ -413,16 +413,16 @@ Parameters:
 name – name of the UDF
 f – python function
 returnType – a DataType object
->>> sqlContext.registerFunction("stringLengthString", lambda x: len(x))
->>> sqlContext.sql("SELECT stringLengthString('test')").collect()
+     sqlContext.registerFunction("stringLengthString", lambda x: len(x))
+     sqlContext.sql("SELECT stringLengthString('test')").collect()
 [Row(stringLengthString(test)=u'4')]
->>> from pyspark.sql.types import IntegerType
->>> sqlContext.registerFunction("stringLengthInt", lambda x: len(x), IntegerType())
->>> sqlContext.sql("SELECT stringLengthInt('test')").collect()
+     from pyspark.sql.types import IntegerType
+     sqlContext.registerFunction("stringLengthInt", lambda x: len(x), IntegerType())
+     sqlContext.sql("SELECT stringLengthInt('test')").collect()
 [Row(stringLengthInt(test)=4)]
->>> from pyspark.sql.types import IntegerType
->>> sqlContext.udf.register("stringLengthInt", lambda x: len(x), IntegerType())
->>> sqlContext.sql("SELECT stringLengthInt('test')").collect()
+     from pyspark.sql.types import IntegerType
+     sqlContext.udf.register("stringLengthInt", lambda x: len(x), IntegerType())
+     sqlContext.sql("SELECT stringLengthInt('test')").collect()
 [Row(stringLengthInt(test)=4)]
 New in version 1.2.
 
@@ -435,9 +435,9 @@ sql(sqlQuery)
 Returns a DataFrame representing the result of the given query.
 
 Returns:	DataFrame
->>> sqlContext.registerDataFrameAsTable(df, "table1")
->>> df2 = sqlContext.sql("SELECT field1 AS f1, field2 as f2 from table1")
->>> df2.collect()
+     sqlContext.registerDataFrameAsTable(df, "table1")
+     df2 = sqlContext.sql("SELECT field1 AS f1, field2 as f2 from table1")
+     df2.collect()
 [Row(f1=1, f2=u'row1'), Row(f1=2, f2=u'row2'), Row(f1=3, f2=u'row3')]
 New in version 1.0.
 
@@ -451,9 +451,9 @@ table(tableName)
 Returns the specified table as a DataFrame.
 
 Returns:	DataFrame
->>> sqlContext.registerDataFrameAsTable(df, "table1")
->>> df2 = sqlContext.table("table1")
->>> sorted(df.collect()) == sorted(df2.collect())
+     sqlContext.registerDataFrameAsTable(df, "table1")
+     df2 = sqlContext.table("table1")
+     sorted(df.collect()) == sorted(df2.collect())
 True
 New in version 1.0.
 
@@ -462,10 +462,10 @@ Returns a list of names of tables in the database dbName.
 
 Parameters:	dbName – string, name of the database to use. Default to the current database.
 Returns:	list of table names, in string
->>> sqlContext.registerDataFrameAsTable(df, "table1")
->>> "table1" in sqlContext.tableNames()
+     sqlContext.registerDataFrameAsTable(df, "table1")
+     "table1" in sqlContext.tableNames()
 True
->>> "table1" in sqlContext.tableNames("default")
+     "table1" in sqlContext.tableNames("default")
 True
 New in version 1.3.
 
@@ -478,9 +478,9 @@ The returned DataFrame has two columns: tableName and isTemporary (a column with
 
 Parameters:	dbName – string, name of the database to use.
 Returns:	DataFrame
->>> sqlContext.registerDataFrameAsTable(df, "table1")
->>> df2 = sqlContext.tables()
->>> df2.filter("tableName = 'table1'").first()
+     sqlContext.registerDataFrameAsTable(df, "table1")
+     df2 = sqlContext.tables()
+     df2.filter("tableName = 'table1'").first()
 Row(tableName=u'table1', isTemporary=True)
 New in version 1.3.
 
@@ -530,21 +530,21 @@ New in version 1.3.
 agg(*exprs)
 Aggregate on the entire DataFrame without groups (shorthand for df.groupBy.agg()).
 
->>> df.agg({"age": "max"}).collect()
+     df.agg({"age": "max"}).collect()
 [Row(max(age)=5)]
->>> from pyspark.sql import functions as F
->>> df.agg(F.min(df.age)).collect()
+     from pyspark.sql import functions as F
+     df.agg(F.min(df.age)).collect()
 [Row(min(age)=2)]
 New in version 1.3.
 
 alias(alias)
 Returns a new DataFrame with an alias set.
 
->>> from pyspark.sql.functions import *
->>> df_as1 = df.alias("df_as1")
->>> df_as2 = df.alias("df_as2")
->>> joined_df = df_as1.join(df_as2, col("df_as1.name") == col("df_as2.name"), 'inner')
->>> joined_df.select("df_as1.name", "df_as2.name", "df_as2.age").collect()
+     from pyspark.sql.functions import *
+     df_as1 = df.alias("df_as1")
+     df_as2 = df.alias("df_as2")
+     joined_df = df_as1.join(df_as2, col("df_as1.name") == col("df_as2.name"), 'inner')
+     joined_df.select("df_as1.name", "df_as2.name", "df_as2.age").collect()
 [Row(name=u'Bob', name=u'Bob', age=5), Row(name=u'Alice', name=u'Alice', age=2)]
 New in version 1.3.
 
@@ -574,21 +574,21 @@ Returns a new DataFrame that has exactly numPartitions partitions.
 
 Similar to coalesce defined on an RDD, this operation results in a narrow dependency, e.g. if you go from 1000 partitions to 100 partitions, there will not be a shuffle, instead each of the 100 new partitions will claim 10 of the current partitions.
 
->>> df.coalesce(1).rdd.getNumPartitions()
+     df.coalesce(1).rdd.getNumPartitions()
 1
 New in version 1.4.
 
 collect()
 Returns all the records as a list of Row.
 
->>> df.collect()
+     df.collect()
 [Row(age=2, name=u'Alice'), Row(age=5, name=u'Bob')]
 New in version 1.3.
 
 columns
 Returns all column names as a list.
 
->>> df.columns
+     df.columns
 ['age', 'name']
 New in version 1.3.
 
@@ -604,7 +604,7 @@ New in version 1.4.
 count()
 Returns the number of rows in this DataFrame.
 
->>> df.count()
+     df.count()
 2
 New in version 1.3.
 
@@ -621,13 +621,13 @@ Creates or replaces a temporary view with this DataFrame.
 
 The lifetime of this temporary table is tied to the SparkSession that was used to create this DataFrame.
 
->>> df.createOrReplaceTempView("people")
->>> df2 = df.filter(df.age > 3)
->>> df2.createOrReplaceTempView("people")
->>> df3 = spark.sql("select * from people")
->>> sorted(df3.collect()) == sorted(df2.collect())
+     df.createOrReplaceTempView("people")
+     df2 = df.filter(df.age > 3)
+     df2.createOrReplaceTempView("people")
+     df3 = spark.sql("select * from people")
+     sorted(df3.collect()) == sorted(df2.collect())
 True
->>> spark.catalog.dropTempView("people")
+     spark.catalog.dropTempView("people")
 New in version 2.0.
 
 createTempView(name)
@@ -635,15 +635,15 @@ Creates a temporary view with this DataFrame.
 
 The lifetime of this temporary table is tied to the SparkSession that was used to create this DataFrame. throws TempTableAlreadyExistsException, if the view name already exists in the catalog.
 
->>> df.createTempView("people")
->>> df2 = spark.sql("select * from people")
->>> sorted(df.collect()) == sorted(df2.collect())
+     df.createTempView("people")
+     df2 = spark.sql("select * from people")
+     sorted(df.collect()) == sorted(df2.collect())
 True
->>> df.createTempView("people")  
+     df.createTempView("people")  
 Traceback (most recent call last):
 ...
 AnalysisException: u"Temporary table 'people' already exists;"
->>> spark.catalog.dropTempView("people")
+     spark.catalog.dropTempView("people")
 New in version 2.0.
 
 crosstab(col1, col2)
@@ -657,7 +657,7 @@ New in version 1.4.
 cube(*cols)
 Create a multi-dimensional cube for the current DataFrame using the specified columns, so we can run aggregation on them.
 
->>> df.cube("name", df.age).count().orderBy("name", "age").show()
+     df.cube("name", df.age).count().orderBy("name", "age").show()
 +-----+----+-----+
 | name| age|count|
 +-----+----+-----+
@@ -677,7 +677,7 @@ Computes statistics for numeric columns.
 This include count, mean, stddev, min, and max. If no columns are given, this function computes statistics for all numerical columns.
 
 Note This function is meant for exploratory data analysis, as we make no guarantee about the backward compatibility of the schema of the resulting DataFrame.
->>> df.describe().show()
+     df.describe().show()
 +-------+------------------+
 |summary|               age|
 +-------+------------------+
@@ -687,7 +687,7 @@ Note This function is meant for exploratory data analysis, as we make no guarant
 |    min|                 2|
 |    max|                 5|
 +-------+------------------+
->>> df.describe(['age', 'name']).show()
+     df.describe(['age', 'name']).show()
 +-------+------------------+-----+
 |summary|               age| name|
 +-------+------------------+-----+
@@ -702,7 +702,7 @@ New in version 1.3.1.
 distinct()
 Returns a new DataFrame containing the distinct rows in this DataFrame.
 
->>> df.distinct().count()
+     df.distinct().count()
 2
 New in version 1.3.
 
@@ -710,13 +710,13 @@ drop(col)
 Returns a new DataFrame that drops the specified column.
 
 Parameters:	col – a string name of the column to drop, or a Column to drop.
->>> df.drop('age').collect()
+     df.drop('age').collect()
 [Row(name=u'Alice'), Row(name=u'Bob')]
->>> df.drop(df.age).collect()
+     df.drop(df.age).collect()
 [Row(name=u'Alice'), Row(name=u'Bob')]
->>> df.join(df2, df.name == df2.name, 'inner').drop(df.name).collect()
+     df.join(df2, df.name == df2.name, 'inner').drop(df.name).collect()
 [Row(age=5, height=85, name=u'Bob')]
->>> df.join(df2, df.name == df2.name, 'inner').drop(df2.name).collect()
+     df.join(df2, df.name == df2.name, 'inner').drop(df2.name).collect()
 [Row(age=5, name=u'Bob', height=85)]
 New in version 1.4.
 
@@ -725,19 +725,19 @@ Return a new DataFrame with duplicate rows removed, optionally only considering 
 
 drop_duplicates() is an alias for dropDuplicates().
 
->>> from pyspark.sql import Row
->>> df = sc.parallelize([ \
+     from pyspark.sql import Row
+     df = sc.parallelize([ \
 ...     Row(name='Alice', age=5, height=80), \
 ...     Row(name='Alice', age=5, height=80), \
 ...     Row(name='Alice', age=10, height=80)]).toDF()
->>> df.dropDuplicates().show()
+     df.dropDuplicates().show()
 +---+------+-----+
 |age|height| name|
 +---+------+-----+
 |  5|    80|Alice|
 | 10|    80|Alice|
 +---+------+-----+
->>> df.dropDuplicates(['name', 'height']).show()
+     df.dropDuplicates(['name', 'height']).show()
 +---+------+-----+
 |age|height| name|
 +---+------+-----+
@@ -757,7 +757,7 @@ Parameters:
 how – ‘any’ or ‘all’. If ‘any’, drop a row if it contains any nulls. If ‘all’, drop a row only if all its values are null.
 thresh – int, default None If specified, drop rows that have less than thresh non-null values. This overwrites the how parameter.
 subset – optional list of column names to consider.
->>> df4.na.drop().show()
+     df4.na.drop().show()
 +---+------+-----+
 |age|height| name|
 +---+------+-----+
@@ -768,7 +768,7 @@ New in version 1.3.1.
 dtypes
 Returns all column names and their data types as a list.
 
->>> df.dtypes
+     df.dtypes
 [('age', 'int'), ('name', 'string')]
 New in version 1.3.
 
@@ -776,10 +776,10 @@ explain(extended=False)
 Prints the (logical and physical) plans to the console for debugging purpose.
 
 Parameters:	extended – boolean, default False. If False, prints only the physical plan.
->>> df.explain()
+     df.explain()
 == Physical Plan ==
 Scan ExistingRDD[age#0,name#1]
->>> df.explain(True)
+     df.explain(True)
 == Parsed Logical Plan ==
 ...
 == Analyzed Logical Plan ==
@@ -796,7 +796,7 @@ Replace null values, alias for na.fill(). DataFrame.fillna() and DataFrameNaFunc
 Parameters:	
 value – int, long, float, string, or dict. Value to replace null values with. If the value is a dict, then subset is ignored and value must be a mapping from column name (string) to replacement value. The replacement value must be an int, long, float, or string.
 subset – optional list of column names to consider. Columns specified in subset that do not have matching data type are ignored. For example, if value is a string, and subset contains a non-string column, then the non-string column is simply ignored.
->>> df4.na.fill(50).show()
+     df4.na.fill(50).show()
 +---+------+-----+
 |age|height| name|
 +---+------+-----+
@@ -805,7 +805,7 @@ subset – optional list of column names to consider. Columns specified in subse
 | 50|    50|  Tom|
 | 50|    50| null|
 +---+------+-----+
->>> df4.na.fill({'age': 50, 'name': 'unknown'}).show()
+     df4.na.fill({'age': 50, 'name': 'unknown'}).show()
 +---+------+-------+
 |age|height|   name|
 +---+------+-------+
@@ -822,20 +822,20 @@ Filters rows using the given condition.
 where() is an alias for filter().
 
 Parameters:	condition – a Column of types.BooleanType or a string of SQL expression.
->>> df.filter(df.age > 3).collect()
+     df.filter(df.age > 3).collect()
 [Row(age=5, name=u'Bob')]
->>> df.where(df.age == 2).collect()
+     df.where(df.age == 2).collect()
 [Row(age=2, name=u'Alice')]
->>> df.filter("age > 3").collect()
+     df.filter("age > 3").collect()
 [Row(age=5, name=u'Bob')]
->>> df.where("age = 2").collect()
+     df.where("age = 2").collect()
 [Row(age=2, name=u'Alice')]
 New in version 1.3.
 
 first()
 Returns the first row as a Row.
 
->>> df.first()
+     df.first()
 Row(age=2, name=u'Alice')
 New in version 1.3.
 
@@ -844,9 +844,9 @@ Applies the f function to all Row of this DataFrame.
 
 This is a shorthand for df.rdd.foreach().
 
->>> def f(person):
+     def f(person):
 ...     print(person.name)
->>> df.foreach(f)
+     df.foreach(f)
 New in version 1.3.
 
 foreachPartition(f)
@@ -854,10 +854,10 @@ Applies the f function to each partition of this DataFrame.
 
 This a shorthand for df.rdd.foreachPartition().
 
->>> def f(people):
+     def f(people):
 ...     for person in people:
 ...         print(person.name)
->>> df.foreachPartition(f)
+     df.foreachPartition(f)
 New in version 1.3.
 
 freqItems(cols, support=None)
@@ -875,13 +875,13 @@ Groups the DataFrame using the specified columns, so we can run aggregation on t
 groupby() is an alias for groupBy().
 
 Parameters:	cols – list of columns to group by. Each element should be a column name (string) or an expression (Column).
->>> df.groupBy().avg().collect()
+     df.groupBy().avg().collect()
 [Row(avg(age)=3.5)]
->>> sorted(df.groupBy('name').agg({'age': 'mean'}).collect())
+     sorted(df.groupBy('name').agg({'age': 'mean'}).collect())
 [Row(name=u'Alice', avg(age)=2.0), Row(name=u'Bob', avg(age)=5.0)]
->>> sorted(df.groupBy(df.name).avg().collect())
+     sorted(df.groupBy(df.name).avg().collect())
 [Row(name=u'Alice', avg(age)=2.0), Row(name=u'Bob', avg(age)=5.0)]
->>> sorted(df.groupBy(['name', df.age]).count().collect())
+     sorted(df.groupBy(['name', df.age]).count().collect())
 [Row(name=u'Alice', age=2, count=1), Row(name=u'Bob', age=5, count=1)]
 New in version 1.3.
 
@@ -897,9 +897,9 @@ Note that this method should only be used if the resulting array is expected to 
 
 Parameters:	n – int, default 1. Number of rows to return.
 Returns:	If n is greater than 1, return a list of Row. If n is 1, return a single Row.
->>> df.head()
+     df.head()
 Row(age=2, name=u'Alice')
->>> df.head(1)
+     df.head(1)
 [Row(age=2, name=u'Alice')]
 New in version 1.3.
 
@@ -930,25 +930,25 @@ on – a string for the join column name, a list of column names, a join express
 how – str, default ‘inner’. One of inner, outer, left_outer, right_outer, leftsemi.
 The following performs a full outer join between df1 and df2.
 
->>> df.join(df2, df.name == df2.name, 'outer').select(df.name, df2.height).collect()
+     df.join(df2, df.name == df2.name, 'outer').select(df.name, df2.height).collect()
 [Row(name=None, height=80), Row(name=u'Bob', height=85), Row(name=u'Alice', height=None)]
->>> df.join(df2, 'name', 'outer').select('name', 'height').collect()
+     df.join(df2, 'name', 'outer').select('name', 'height').collect()
 [Row(name=u'Tom', height=80), Row(name=u'Bob', height=85), Row(name=u'Alice', height=None)]
->>> cond = [df.name == df3.name, df.age == df3.age]
->>> df.join(df3, cond, 'outer').select(df.name, df3.age).collect()
+     cond = [df.name == df3.name, df.age == df3.age]
+     df.join(df3, cond, 'outer').select(df.name, df3.age).collect()
 [Row(name=u'Alice', age=2), Row(name=u'Bob', age=5)]
->>> df.join(df2, 'name').select(df.name, df2.height).collect()
+     df.join(df2, 'name').select(df.name, df2.height).collect()
 [Row(name=u'Bob', height=85)]
->>> df.join(df4, ['name', 'age']).select(df.name, df.age).collect()
+     df.join(df4, ['name', 'age']).select(df.name, df.age).collect()
 [Row(name=u'Bob', age=5)]
 New in version 1.3.
 
 limit(num)
 Limits the result count to the number specified.
 
->>> df.limit(1).collect()
+     df.limit(1).collect()
 [Row(age=2, name=u'Alice')]
->>> df.limit(0).collect()
+     df.limit(0).collect()
 []
 New in version 1.3.
 
@@ -963,18 +963,18 @@ Returns a new DataFrame sorted by the specified column(s).
 Parameters:	
 cols – list of Column or column names to sort by.
 ascending – boolean or list of boolean (default True). Sort ascending vs. descending. Specify list for multiple sort orders. If a list is specified, length of the list must equal length of the cols.
->>> df.sort(df.age.desc()).collect()
+     df.sort(df.age.desc()).collect()
 [Row(age=5, name=u'Bob'), Row(age=2, name=u'Alice')]
->>> df.sort("age", ascending=False).collect()
+     df.sort("age", ascending=False).collect()
 [Row(age=5, name=u'Bob'), Row(age=2, name=u'Alice')]
->>> df.orderBy(df.age.desc()).collect()
+     df.orderBy(df.age.desc()).collect()
 [Row(age=5, name=u'Bob'), Row(age=2, name=u'Alice')]
->>> from pyspark.sql.functions import *
->>> df.sort(asc("age")).collect()
+     from pyspark.sql.functions import *
+     df.sort(asc("age")).collect()
 [Row(age=2, name=u'Alice'), Row(age=5, name=u'Bob')]
->>> df.orderBy(desc("age"), "name").collect()
+     df.orderBy(desc("age"), "name").collect()
 [Row(age=5, name=u'Bob'), Row(age=2, name=u'Alice')]
->>> df.orderBy(["age", "name"], ascending=[0, 1]).collect()
+     df.orderBy(["age", "name"], ascending=[0, 1]).collect()
 [Row(age=5, name=u'Bob'), Row(age=2, name=u'Alice')]
 New in version 1.3.
 
@@ -986,7 +986,7 @@ New in version 1.3.
 printSchema()
 Prints out the schema in the tree format.
 
->>> df.printSchema()
+     df.printSchema()
 root
  |-- age: integer (nullable = true)
  |-- name: string (nullable = true)
@@ -998,10 +998,10 @@ Randomly splits this DataFrame with the provided weights.
 Parameters:	
 weights – list of doubles as weights with which to split the DataFrame. Weights will be normalized if they don’t sum up to 1.0.
 seed – The seed for sampling.
->>> splits = df4.randomSplit([1.0, 2.0], 24)
->>> splits[0].count()
+     splits = df4.randomSplit([1.0, 2.0], 24)
+     splits[0].count()
 1
->>> splits[1].count()
+     splits[1].count()
 3
 New in version 1.4.
 
@@ -1015,11 +1015,11 @@ Registers this RDD as a temporary table using the given name.
 
 The lifetime of this temporary table is tied to the SQLContext that was used to create this DataFrame.
 
->>> df.registerTempTable("people")
->>> df2 = spark.sql("select * from people")
->>> sorted(df.collect()) == sorted(df2.collect())
+     df.registerTempTable("people")
+     df2 = spark.sql("select * from people")
+     sorted(df.collect()) == sorted(df2.collect())
 True
->>> spark.catalog.dropTempView("people")
+     spark.catalog.dropTempView("people")
 Note Deprecated in 2.0, use createOrReplaceTempView instead.
 New in version 1.3.
 
@@ -1030,10 +1030,10 @@ numPartitions can be an int to specify the target number of partitions or a Colu
 
 Changed in version 1.6: Added optional arguments to specify the partitioning columns. Also made numPartitions optional if partitioning columns are specified.
 
->>> df.repartition(10).rdd.getNumPartitions()
+     df.repartition(10).rdd.getNumPartitions()
 10
->>> data = df.union(df).repartition("age")
->>> data.show()
+     data = df.union(df).repartition("age")
+     data.show()
 +---+-----+
 |age| name|
 +---+-----+
@@ -1042,8 +1042,8 @@ Changed in version 1.6: Added optional arguments to specify the partitioning col
 |  2|Alice|
 |  2|Alice|
 +---+-----+
->>> data = data.repartition(7, "age")
->>> data.show()
+     data = data.repartition(7, "age")
+     data.show()
 +---+-----+
 |age| name|
 +---+-----+
@@ -1052,10 +1052,10 @@ Changed in version 1.6: Added optional arguments to specify the partitioning col
 |  2|Alice|
 |  2|Alice|
 +---+-----+
->>> data.rdd.getNumPartitions()
+     data.rdd.getNumPartitions()
 7
->>> data = data.repartition("name", "age")
->>> data.show()
+     data = data.repartition("name", "age")
+     data.show()
 +---+-----+
 |age| name|
 +---+-----+
@@ -1073,7 +1073,7 @@ Parameters:
 to_replace – int, long, float, string, or list. Value to be replaced. If the value is a dict, then value is ignored and to_replace must be a mapping from column name (string) to replacement value. The value to be replaced must be an int, long, float, or string.
 value – int, long, float, string, or list. Value to use to replace holes. The replacement value must be an int, long, float, or string. If value is a list or tuple, value should be of the same length with to_replace.
 subset – optional list of column names to consider. Columns specified in subset that do not have matching data type are ignored. For example, if value is a string, and subset contains a non-string column, then the non-string column is simply ignored.
->>> df4.na.replace(10, 20).show()
+     df4.na.replace(10, 20).show()
 +----+------+-----+
 | age|height| name|
 +----+------+-----+
@@ -1082,7 +1082,7 @@ subset – optional list of column names to consider. Columns specified in subse
 |null|  null|  Tom|
 |null|  null| null|
 +----+------+-----+
->>> df4.na.replace(['Alice', 'Bob'], ['A', 'B'], 'name').show()
+     df4.na.replace(['Alice', 'Bob'], ['A', 'B'], 'name').show()
 +----+------+----+
 | age|height|name|
 +----+------+----+
@@ -1096,7 +1096,7 @@ New in version 1.4.
 rollup(*cols)
 Create a multi-dimensional rollup for the current DataFrame using the specified columns, so we can run aggregation on them.
 
->>> df.rollup("name", df.age).count().orderBy("name", "age").show()
+     df.rollup("name", df.age).count().orderBy("name", "age").show()
 +-----+----+-----+
 | name| age|count|
 +-----+----+-----+
@@ -1111,7 +1111,7 @@ New in version 1.4.
 sample(withReplacement, fraction, seed=None)
 Returns a sampled subset of this DataFrame.
 
->>> df.sample(False, 0.5, 42).count()
+     df.sample(False, 0.5, 42).count()
 2
 New in version 1.3.
 
@@ -1124,10 +1124,10 @@ fractions – sampling fraction for each stratum. If a stratum is not specified,
 seed – random seed
 Returns:	
 a new DataFrame that represents the stratified sample
->>> from pyspark.sql.functions import col
->>> dataset = sqlContext.range(0, 100).select((col("id") % 3).alias("key"))
->>> sampled = dataset.sampleBy("key", fractions={0: 0.1, 1: 0.2}, seed=0)
->>> sampled.groupBy("key").count().orderBy("key").show()
+     from pyspark.sql.functions import col
+     dataset = sqlContext.range(0, 100).select((col("id") % 3).alias("key"))
+     sampled = dataset.sampleBy("key", fractions={0: 0.1, 1: 0.2}, seed=0)
+     sampled.groupBy("key").count().orderBy("key").show()
 +---+-----+
 |key|count|
 +---+-----+
@@ -1139,7 +1139,7 @@ New in version 1.5.
 schema
 Returns the schema of this DataFrame as a types.StructType.
 
->>> df.schema
+     df.schema
 StructType(List(StructField(age,IntegerType,true),StructField(name,StringType,true)))
 New in version 1.3.
 
@@ -1147,11 +1147,11 @@ select(*cols)
 Projects a set of expressions and returns a new DataFrame.
 
 Parameters:	cols – list of column names (string) or expressions (Column). If one of the column names is ‘*’, that column is expanded to include all columns in the current DataFrame.
->>> df.select('*').collect()
+     df.select('*').collect()
 [Row(age=2, name=u'Alice'), Row(age=5, name=u'Bob')]
->>> df.select('name', 'age').collect()
+     df.select('name', 'age').collect()
 [Row(name=u'Alice', age=2), Row(name=u'Bob', age=5)]
->>> df.select(df.name, (df.age + 10).alias('age')).collect()
+     df.select(df.name, (df.age + 10).alias('age')).collect()
 [Row(name=u'Alice', age=12), Row(name=u'Bob', age=15)]
 New in version 1.3.
 
@@ -1160,7 +1160,7 @@ Projects a set of SQL expressions and returns a new DataFrame.
 
 This is a variant of select() that accepts SQL expressions.
 
->>> df.selectExpr("age * 2", "abs(age)").collect()
+     df.selectExpr("age * 2", "abs(age)").collect()
 [Row((age * 2)=4, abs(age)=2), Row((age * 2)=10, abs(age)=5)]
 New in version 1.3.
 
@@ -1170,9 +1170,9 @@ Prints the first n rows to the console.
 Parameters:	
 n – Number of rows to show.
 truncate – Whether truncate long strings and align cells right.
->>> df
+     df
 DataFrame[age: int, name: string]
->>> df.show()
+     df.show()
 +---+-----+
 |age| name|
 +---+-----+
@@ -1187,18 +1187,18 @@ Returns a new DataFrame sorted by the specified column(s).
 Parameters:	
 cols – list of Column or column names to sort by.
 ascending – boolean or list of boolean (default True). Sort ascending vs. descending. Specify list for multiple sort orders. If a list is specified, length of the list must equal length of the cols.
->>> df.sort(df.age.desc()).collect()
+     df.sort(df.age.desc()).collect()
 [Row(age=5, name=u'Bob'), Row(age=2, name=u'Alice')]
->>> df.sort("age", ascending=False).collect()
+     df.sort("age", ascending=False).collect()
 [Row(age=5, name=u'Bob'), Row(age=2, name=u'Alice')]
->>> df.orderBy(df.age.desc()).collect()
+     df.orderBy(df.age.desc()).collect()
 [Row(age=5, name=u'Bob'), Row(age=2, name=u'Alice')]
->>> from pyspark.sql.functions import *
->>> df.sort(asc("age")).collect()
+     from pyspark.sql.functions import *
+     df.sort(asc("age")).collect()
 [Row(age=2, name=u'Alice'), Row(age=5, name=u'Bob')]
->>> df.orderBy(desc("age"), "name").collect()
+     df.orderBy(desc("age"), "name").collect()
 [Row(age=5, name=u'Bob'), Row(age=2, name=u'Alice')]
->>> df.orderBy(["age", "name"], ascending=[0, 1]).collect()
+     df.orderBy(["age", "name"], ascending=[0, 1]).collect()
 [Row(age=5, name=u'Bob'), Row(age=2, name=u'Alice')]
 New in version 1.3.
 
@@ -1208,7 +1208,7 @@ Returns a new DataFrame with each partition sorted by the specified column(s).
 Parameters:	
 cols – list of Column or column names to sort by.
 ascending – boolean or list of boolean (default True). Sort ascending vs. descending. Specify list for multiple sort orders. If a list is specified, length of the list must equal length of the cols.
->>> df.sortWithinPartitions("age", ascending=False).show()
+     df.sortWithinPartitions("age", ascending=False).show()
 +---+-----+
 |age| name|
 +---+-----+
@@ -1232,7 +1232,7 @@ New in version 1.3.
 take(num)
 Returns the first num rows as a list of Row.
 
->>> df.take(2)
+     df.take(2)
 [Row(age=2, name=u'Alice'), Row(age=5, name=u'Bob')]
 New in version 1.3.
 
@@ -1240,21 +1240,21 @@ toDF(*cols)
 Returns a new class:DataFrame that with new specified column names
 
 Parameters:	cols – list of new column names (string)
->>> df.toDF('f1', 'f2').collect()
+     df.toDF('f1', 'f2').collect()
 [Row(f1=2, f2=u'Alice'), Row(f1=5, f2=u'Bob')]
 toJSON(use_unicode=True)
 Converts a DataFrame into a RDD of string.
 
 Each row is turned into a JSON document as one element in the returned RDD.
 
->>> df.toJSON().first()
+     df.toJSON().first()
 u'{"age":2,"name":"Alice"}'
 New in version 1.3.
 
 toLocalIterator()
 Returns an iterator that contains all of the rows in this DataFrame. The iterator will consume as much memory as the largest partition in this DataFrame.
 
->>> list(df.toLocalIterator())
+     list(df.toLocalIterator())
 [Row(age=2, name=u'Alice'), Row(age=5, name=u'Bob')]
 New in version 2.0.
 
@@ -1265,7 +1265,7 @@ Note that this method should only be used if the resulting Pandas’s DataFrame 
 
 This is only available if Pandas is installed and available.
 
->>> df.toPandas()  
+     df.toPandas()  
    age   name
 0    2  Alice
 1    5    Bob
@@ -1301,7 +1301,7 @@ Returns a new DataFrame by adding a column or replacing the existing column that
 Parameters:	
 colName – string, name of the new column.
 col – a Column expression for the new column.
->>> df.withColumn('age2', df.age + 2).collect()
+     df.withColumn('age2', df.age + 2).collect()
 [Row(age=2, name=u'Alice', age2=4), Row(age=5, name=u'Bob', age2=7)]
 New in version 1.3.
 
@@ -1311,7 +1311,7 @@ Returns a new DataFrame by renaming an existing column.
 Parameters:	
 existing – string, name of the existing column to rename.
 col – string, new name of the column.
->>> df.withColumnRenamed('age', 'age2').collect()
+     df.withColumnRenamed('age', 'age2').collect()
 [Row(age2=2, name=u'Alice'), Row(age2=5, name=u'Bob')]
 New in version 1.3.
 
@@ -1344,11 +1344,11 @@ If exprs is a single dict mapping from string to string, then the key is the col
 Alternatively, exprs can also be a list of aggregate Column expressions.
 
 Parameters:	exprs – a dict mapping from column name (string) to aggregate functions (string), or a list of Column.
->>> gdf = df.groupBy(df.name)
->>> sorted(gdf.agg({"*": "count"}).collect())
+     gdf = df.groupBy(df.name)
+     sorted(gdf.agg({"*": "count"}).collect())
 [Row(name=u'Alice', count(1)=1), Row(name=u'Bob', count(1)=1)]
->>> from pyspark.sql import functions as F
->>> sorted(gdf.agg(F.min(df.age)).collect())
+     from pyspark.sql import functions as F
+     sorted(gdf.agg(F.min(df.age)).collect())
 [Row(name=u'Alice', min(age)=2), Row(name=u'Bob', min(age)=5)]
 New in version 1.3.
 
@@ -1358,25 +1358,25 @@ Computes average values for each numeric columns for each group.
 mean() is an alias for avg().
 
 Parameters:	cols – list of column names (string). Non-numeric columns are ignored.
->>> df.groupBy().avg('age').collect()
+     df.groupBy().avg('age').collect()
 [Row(avg(age)=3.5)]
->>> df3.groupBy().avg('age', 'height').collect()
+     df3.groupBy().avg('age', 'height').collect()
 [Row(avg(age)=3.5, avg(height)=82.5)]
 New in version 1.3.
 
 count()
 Counts the number of records for each group.
 
->>> sorted(df.groupBy(df.age).count().collect())
+     sorted(df.groupBy(df.age).count().collect())
 [Row(age=2, count=1), Row(age=5, count=1)]
 New in version 1.3.
 
 max(*cols)
 Computes the max value for each numeric columns for each group.
 
->>> df.groupBy().max('age').collect()
+     df.groupBy().max('age').collect()
 [Row(max(age)=5)]
->>> df3.groupBy().max('age', 'height').collect()
+     df3.groupBy().max('age', 'height').collect()
 [Row(max(age)=5, max(height)=85)]
 New in version 1.3.
 
@@ -1386,9 +1386,9 @@ Computes average values for each numeric columns for each group.
 mean() is an alias for avg().
 
 Parameters:	cols – list of column names (string). Non-numeric columns are ignored.
->>> df.groupBy().mean('age').collect()
+     df.groupBy().mean('age').collect()
 [Row(avg(age)=3.5)]
->>> df3.groupBy().mean('age', 'height').collect()
+     df3.groupBy().mean('age', 'height').collect()
 [Row(avg(age)=3.5, avg(height)=82.5)]
 New in version 1.3.
 
@@ -1396,9 +1396,9 @@ min(*cols)
 Computes the min value for each numeric column for each group.
 
 Parameters:	cols – list of column names (string). Non-numeric columns are ignored.
->>> df.groupBy().min('age').collect()
+     df.groupBy().min('age').collect()
 [Row(min(age)=2)]
->>> df3.groupBy().min('age', 'height').collect()
+     df3.groupBy().min('age', 'height').collect()
 [Row(min(age)=2, min(height)=80)]
 New in version 1.3.
 
@@ -1410,11 +1410,11 @@ pivot_col – Name of the column to pivot.
 values – List of values that will be translated to columns in the output DataFrame.
 # Compute the sum of earnings for each year by course with each course as a separate column
 
->>> df4.groupBy("year").pivot("course", ["dotNET", "Java"]).sum("earnings").collect()
+     df4.groupBy("year").pivot("course", ["dotNET", "Java"]).sum("earnings").collect()
 [Row(year=2012, dotNET=15000, Java=20000), Row(year=2013, dotNET=48000, Java=30000)]
 # Or without specifying column values (less efficient)
 
->>> df4.groupBy("year").pivot("course").sum("earnings").collect()
+     df4.groupBy("year").pivot("course").sum("earnings").collect()
 [Row(year=2012, Java=20000, dotNET=15000), Row(year=2013, Java=30000, dotNET=48000)]
 New in version 1.6.
 
@@ -1422,9 +1422,9 @@ sum(*cols)
 Compute the sum for each numeric columns for each group.
 
 Parameters:	cols – list of column names (string). Non-numeric columns are ignored.
->>> df.groupBy().sum('age').collect()
+     df.groupBy().sum('age').collect()
 [Row(sum(age)=7)]
->>> df3.groupBy().sum('age', 'height').collect()
+     df3.groupBy().sum('age', 'height').collect()
 [Row(sum(age)=7, sum(height)=165)]
 New in version 1.3.
 
@@ -1446,7 +1446,7 @@ New in version 1.3.
 alias(*alias)
 Returns this column aliased with a new name or names (in the case of expressions that return more than one column, such as explode).
 
->>> df.select(df.age.alias("age2")).collect()
+     df.select(df.age.alias("age2")).collect()
 [Row(age2=2), Row(age2=5)]
 New in version 1.3.
 
@@ -1461,7 +1461,7 @@ New in version 1.4.
 between(lowerBound, upperBound)
 A boolean expression that is evaluated to true if the value of this expression is between the given columns.
 
->>> df.select(df.name, df.age.between(2, 4)).show()
+     df.select(df.name, df.age.between(2, 4)).show()
 +-----+---------------------------+
 | name|((age >= 2) AND (age <= 4))|
 +-----+---------------------------+
@@ -1482,9 +1482,9 @@ binary operator
 cast(dataType)
 Convert the column into type dataType.
 
->>> df.select(df.age.cast("string").alias('ages')).collect()
+     df.select(df.age.cast("string").alias('ages')).collect()
 [Row(ages=u'2'), Row(ages=u'5')]
->>> df.select(df.age.cast(StringType()).alias('ages')).collect()
+     df.select(df.age.cast(StringType()).alias('ages')).collect()
 [Row(ages=u'2'), Row(ages=u'5')]
 New in version 1.3.
 
@@ -1497,15 +1497,15 @@ binary operator
 getField(name)
 An expression that gets a field by name in a StructField.
 
->>> from pyspark.sql import Row
->>> df = sc.parallelize([Row(r=Row(a=1, b="b"))]).toDF()
->>> df.select(df.r.getField("b")).show()
+     from pyspark.sql import Row
+     df = sc.parallelize([Row(r=Row(a=1, b="b"))]).toDF()
+     df.select(df.r.getField("b")).show()
 +---+
 |r.b|
 +---+
 |  b|
 +---+
->>> df.select(df.r.a).show()
+     df.select(df.r.a).show()
 +---+
 |r.a|
 +---+
@@ -1516,14 +1516,14 @@ New in version 1.3.
 getItem(key)
 An expression that gets an item at position ordinal out of a list, or gets an item by key out of a dict.
 
->>> df = sc.parallelize([([1, 2], {"key": "value"})]).toDF(["l", "d"])
->>> df.select(df.l.getItem(0), df.d.getItem("key")).show()
+     df = sc.parallelize([([1, 2], {"key": "value"})]).toDF(["l", "d"])
+     df.select(df.l.getItem(0), df.d.getItem("key")).show()
 +----+------+
 |l[0]|d[key]|
 +----+------+
 |   1| value|
 +----+------+
->>> df.select(df.l[0], df.d["key"]).show()
+     df.select(df.l[0], df.d["key"]).show()
 +----+------+
 |l[0]|d[key]|
 +----+------+
@@ -1540,9 +1540,9 @@ True if the current expression is null.
 isin(*cols)
 A boolean expression that is evaluated to true if the value of this expression is contained by the evaluated values of the arguments.
 
->>> df[df.name.isin("Bob", "Mike")].collect()
+     df[df.name.isin("Bob", "Mike")].collect()
 [Row(age=5, name=u'Bob')]
->>> df[df.age.isin([1, 2, 3])].collect()
+     df[df.age.isin([1, 2, 3])].collect()
 [Row(age=2, name=u'Alice')]
 New in version 1.5.
 
@@ -1560,8 +1560,8 @@ Evaluates a list of conditions and returns one of multiple possible result expre
 See pyspark.sql.functions.when() for example usage.
 
 Parameters:	value – a literal value, or a Column expression.
->>> from pyspark.sql import functions as F
->>> df.select(df.name, F.when(df.age > 3, 1).otherwise(0)).show()
+     from pyspark.sql import functions as F
+     df.select(df.name, F.when(df.age > 3, 1).otherwise(0)).show()
 +-----+-------------------------------------+
 | name|CASE WHEN (age > 3) THEN 1 ELSE 0 END|
 +-----+-------------------------------------+
@@ -1575,10 +1575,10 @@ Define a windowing column.
 
 Parameters:	window – a WindowSpec
 Returns:	a Column
->>> from pyspark.sql import Window
->>> window = Window.partitionBy("name").orderBy("age").rowsBetween(-1, 1)
->>> from pyspark.sql.functions import rank, min
->>> # df.select(rank().over(window), min('age').over(window))
+     from pyspark.sql import Window
+     window = Window.partitionBy("name").orderBy("age").rowsBetween(-1, 1)
+     from pyspark.sql.functions import rank, min
+     # df.select(rank().over(window), min('age').over(window))
 New in version 1.4.
 
 rlike(other)
@@ -1593,7 +1593,7 @@ Return a Column which is a substring of the column.
 Parameters:	
 startPos – start position (int or Column)
 length – length of the substring (int or Column)
->>> df.select(df.name.substr(1, 3).alias("col")).collect()
+     df.select(df.name.substr(1, 3).alias("col")).collect()
 [Row(col=u'Ali'), Row(col=u'Bob')]
 New in version 1.3.
 
@@ -1605,8 +1605,8 @@ See pyspark.sql.functions.when() for example usage.
 Parameters:	
 condition – a boolean Column expression.
 value – a literal value, or a Column expression.
->>> from pyspark.sql import functions as F
->>> df.select(df.name, F.when(df.age > 4, 1).when(df.age < 3, -1).otherwise(0)).show()
+     from pyspark.sql import functions as F
+     df.select(df.name, F.when(df.age > 4, 1).when(df.age < 3, -1).otherwise(0)).show()
 +-----+------------------------------------------------------------+
 | name|CASE WHEN (age > 4) THEN 1 WHEN (age < 3) THEN -1 ELSE 0 END|
 +-----+------------------------------------------------------------+
@@ -1624,38 +1624,38 @@ key in row will search through row keys.
 
 Row can be used to create a row object by using named arguments, the fields will be sorted by names.
 
->>> row = Row(name="Alice", age=11)
->>> row
+     row = Row(name="Alice", age=11)
+     row
 Row(age=11, name='Alice')
->>> row['name'], row['age']
+     row['name'], row['age']
 ('Alice', 11)
->>> row.name, row.age
+     row.name, row.age
 ('Alice', 11)
->>> 'name' in row
+     'name' in row
 True
->>> 'wrong_key' in row
+     'wrong_key' in row
 False
 Row also can be used to create another Row like class, then it could be used to create Row objects, such as
 
->>> Person = Row("name", "age")
->>> Person
+     Person = Row("name", "age")
+     Person
 <Row(name, age)>
->>> 'name' in Person
+     'name' in Person
 True
->>> 'wrong_key' in Person
+     'wrong_key' in Person
 False
->>> Person("Alice", 11)
+     Person("Alice", 11)
 Row(name='Alice', age=11)
 asDict(recursive=False)
 Return as an dict
 
 Parameters:	recursive – turns the nested Row as dict (default: False).
->>> Row(name="Alice", age=11).asDict() == {'name': 'Alice', 'age': 11}
+     Row(name="Alice", age=11).asDict() == {'name': 'Alice', 'age': 11}
 True
->>> row = Row(key=1, value=Row(name='a', age=2))
->>> row.asDict() == {'key': 1, 'value': Row(age=2, name='a')}
+     row = Row(key=1, value=Row(name='a', age=2))
+     row.asDict() == {'key': 1, 'value': Row(age=2, name='a')}
 True
->>> row.asDict(True) == {'key': 1, 'value': {'name': 'a', 'age': 2}}
+     row.asDict(True) == {'key': 1, 'value': {'name': 'a', 'age': 2}}
 True
 class pyspark.sql.DataFrameNaFunctions(df)
 Functionality for working with missing data in DataFrame.
@@ -1669,7 +1669,7 @@ Parameters:
 how – ‘any’ or ‘all’. If ‘any’, drop a row if it contains any nulls. If ‘all’, drop a row only if all its values are null.
 thresh – int, default None If specified, drop rows that have less than thresh non-null values. This overwrites the how parameter.
 subset – optional list of column names to consider.
->>> df4.na.drop().show()
+     df4.na.drop().show()
 +---+------+-----+
 |age|height| name|
 +---+------+-----+
@@ -1683,7 +1683,7 @@ Replace null values, alias for na.fill(). DataFrame.fillna() and DataFrameNaFunc
 Parameters:	
 value – int, long, float, string, or dict. Value to replace null values with. If the value is a dict, then subset is ignored and value must be a mapping from column name (string) to replacement value. The replacement value must be an int, long, float, or string.
 subset – optional list of column names to consider. Columns specified in subset that do not have matching data type are ignored. For example, if value is a string, and subset contains a non-string column, then the non-string column is simply ignored.
->>> df4.na.fill(50).show()
+     df4.na.fill(50).show()
 +---+------+-----+
 |age|height| name|
 +---+------+-----+
@@ -1692,7 +1692,7 @@ subset – optional list of column names to consider. Columns specified in subse
 | 50|    50|  Tom|
 | 50|    50| null|
 +---+------+-----+
->>> df4.na.fill({'age': 50, 'name': 'unknown'}).show()
+     df4.na.fill({'age': 50, 'name': 'unknown'}).show()
 +---+------+-------+
 |age|height|   name|
 +---+------+-------+
@@ -1710,7 +1710,7 @@ Parameters:
 to_replace – int, long, float, string, or list. Value to be replaced. If the value is a dict, then value is ignored and to_replace must be a mapping from column name (string) to replacement value. The value to be replaced must be an int, long, float, or string.
 value – int, long, float, string, or list. Value to use to replace holes. The replacement value must be an int, long, float, or string. If value is a list or tuple, value should be of the same length with to_replace.
 subset – optional list of column names to consider. Columns specified in subset that do not have matching data type are ignored. For example, if value is a string, and subset contains a non-string column, then the non-string column is simply ignored.
->>> df4.na.replace(10, 20).show()
+     df4.na.replace(10, 20).show()
 +----+------+-----+
 | age|height| name|
 +----+------+-----+
@@ -1719,7 +1719,7 @@ subset – optional list of column names to consider. Columns specified in subse
 |null|  null|  Tom|
 |null|  null| null|
 +----+------+-----+
->>> df4.na.replace(['Alice', 'Bob'], ['A', 'B'], 'name').show()
+     df4.na.replace(['Alice', 'Bob'], ['A', 'B'], 'name').show()
 +----+------+----+
 | age|height|name|
 +----+------+----+
@@ -1794,10 +1794,10 @@ fractions – sampling fraction for each stratum. If a stratum is not specified,
 seed – random seed
 Returns:	
 a new DataFrame that represents the stratified sample
->>> from pyspark.sql.functions import col
->>> dataset = sqlContext.range(0, 100).select((col("id") % 3).alias("key"))
->>> sampled = dataset.sampleBy("key", fractions={0: 0.1, 1: 0.2}, seed=0)
->>> sampled.groupBy("key").count().orderBy("key").show()
+     from pyspark.sql.functions import col
+     dataset = sqlContext.range(0, 100).select((col("id") % 3).alias("key"))
+     sampled = dataset.sampleBy("key", fractions={0: 0.1, 1: 0.2}, seed=0)
+     sampled.groupBy("key").count().orderBy("key").show()
 +---+-----+
 |key|count|
 +---+-----+
@@ -1811,10 +1811,10 @@ Utility functions for defining window in DataFrames.
 
 For example:
 
->>> # PARTITION BY country ORDER BY date ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
->>> window = Window.partitionBy("country").orderBy("date").rowsBetween(-sys.maxsize, 0)
->>> # PARTITION BY country ORDER BY date RANGE BETWEEN 3 PRECEDING AND 3 FOLLOWING
->>> window = Window.orderBy("date").partitionBy("country").rangeBetween(-3, 3)
+     # PARTITION BY country ORDER BY date ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+     window = Window.partitionBy("country").orderBy("date").rowsBetween(-sys.maxsize, 0)
+     # PARTITION BY country ORDER BY date RANGE BETWEEN 3 PRECEDING AND 3 FOLLOWING
+     window = Window.orderBy("date").partitionBy("country").rangeBetween(-3, 3)
 Note Experimental
 New in version 1.4.
 
@@ -1905,8 +1905,8 @@ PERMISSIVE : sets other fields to null when it meets a corrupted record.
 When a schema is set by user, it sets null for extra fields.
 DROPMALFORMED : ignores the whole corrupted records.
 FAILFAST : throws an exception when it meets corrupted records.
->>> df = spark.read.csv('python/test_support/sql/ages.csv')
->>> df.dtypes
+     df = spark.read.csv('python/test_support/sql/ages.csv')
+     df.dtypes
 [('_c0', 'string'), ('_c1', 'string')]
 New in version 2.0.
 
@@ -1914,8 +1914,8 @@ format(source)
 Specifies the input data source format.
 
 Parameters:	source – string, name of the data source, e.g. ‘json’, ‘parquet’.
->>> df = spark.read.format('json').load('python/test_support/sql/people.json')
->>> df.dtypes
+     df = spark.read.format('json').load('python/test_support/sql/people.json')
+     df.dtypes
 [('age', 'bigint'), ('name', 'string')]
 New in version 1.4.
 
@@ -1962,12 +1962,12 @@ PERMISSIVE : sets other fields to null when it meets a corrupted record and puts
 DROPMALFORMED : ignores the whole corrupted records.
 FAILFAST : throws an exception when it meets corrupted records.
 columnNameOfCorruptRecord – allows renaming the new field having malformed string created by PERMISSIVE mode. This overrides spark.sql.columnNameOfCorruptRecord. If None is set, it uses the value specified in spark.sql.columnNameOfCorruptRecord.
->>> df1 = spark.read.json('python/test_support/sql/people.json')
->>> df1.dtypes
+     df1 = spark.read.json('python/test_support/sql/people.json')
+     df1.dtypes
 [('age', 'bigint'), ('name', 'string')]
->>> rdd = sc.textFile('python/test_support/sql/people.json')
->>> df2 = spark.read.json(rdd)
->>> df2.dtypes
+     rdd = sc.textFile('python/test_support/sql/people.json')
+     df2 = spark.read.json(rdd)
+     df2.dtypes
 [('age', 'bigint'), ('name', 'string')]
 New in version 1.4.
 
@@ -1979,13 +1979,13 @@ path – optional string or a list of string for file-system backed data sources
 format – optional string for format of the data source. Default to ‘parquet’.
 schema – optional StructType for the input schema.
 options – all other string options
->>> df = spark.read.load('python/test_support/sql/parquet_partitioned', opt1=True,
+     df = spark.read.load('python/test_support/sql/parquet_partitioned', opt1=True,
 ...     opt2=1, opt3='str')
->>> df.dtypes
+     df.dtypes
 [('name', 'string'), ('year', 'int'), ('month', 'int'), ('day', 'int')]
->>> df = spark.read.format('json').load(['python/test_support/sql/people.json',
+     df = spark.read.format('json').load(['python/test_support/sql/people.json',
 ...     'python/test_support/sql/people1.json'])
->>> df.dtypes
+     df.dtypes
 [('age', 'bigint'), ('aka', 'string'), ('name', 'string')]
 New in version 1.4.
 
@@ -2003,8 +2003,8 @@ orc(path)
 Loads an ORC file, returning the result as a DataFrame.
 
 Note Currently ORC support is only available together with Hive support.
->>> df = spark.read.orc('python/test_support/sql/orc_partitioned')
->>> df.dtypes
+     df = spark.read.orc('python/test_support/sql/orc_partitioned')
+     df.dtypes
 [('a', 'bigint'), ('b', 'int'), ('c', 'int')]
 New in version 1.5.
 
@@ -2013,8 +2013,8 @@ Loads a Parquet file, returning the result as a DataFrame.
 
 You can set the following Parquet-specific option(s) for reading Parquet files:
 mergeSchema: sets whether we should merge schemas collected from all Parquet part-files. This will override spark.sql.parquet.mergeSchema. The default value is specified in spark.sql.parquet.mergeSchema.
->>> df = spark.read.parquet('python/test_support/sql/parquet_partitioned')
->>> df.dtypes
+     df = spark.read.parquet('python/test_support/sql/parquet_partitioned')
+     df.dtypes
 [('name', 'string'), ('year', 'int'), ('month', 'int'), ('day', 'int')]
 New in version 1.4.
 
@@ -2030,9 +2030,9 @@ table(tableName)
 Returns the specified table as a DataFrame.
 
 Parameters:	tableName – string, name of the table.
->>> df = spark.read.parquet('python/test_support/sql/parquet_partitioned')
->>> df.createOrReplaceTempView('tmpTable')
->>> spark.read.table('tmpTable').dtypes
+     df = spark.read.parquet('python/test_support/sql/parquet_partitioned')
+     df.createOrReplaceTempView('tmpTable')
+     spark.read.table('tmpTable').dtypes
 [('name', 'string'), ('year', 'int'), ('month', 'int'), ('day', 'int')]
 New in version 1.4.
 
@@ -2042,8 +2042,8 @@ Loads text files and returns a DataFrame whose schema starts with a string colum
 Each line in the text file is a new row in the resulting DataFrame.
 
 Parameters:	paths – string, or list of strings, for input path(s).
->>> df = spark.read.text('python/test_support/sql/text-test.txt')
->>> df.collect()
+     df = spark.read.text('python/test_support/sql/text-test.txt')
+     df.collect()
 [Row(value=u'hello'), Row(value=u'this')]
 New in version 1.6.
 
@@ -2071,14 +2071,14 @@ escapeQuotes – A flag indicating whether values containing quotes should alway
 quoteAll – A flag indicating whether all values should always be enclosed in quotes. If None is set, it uses the default value false, only escaping values containing a quote character.
 header – writes the names of columns as the first line. If None is set, it uses the default value, false.
 nullValue – sets the string representation of a null value. If None is set, it uses the default value, empty string.
->>> df.write.csv(os.path.join(tempfile.mkdtemp(), 'data'))
+     df.write.csv(os.path.join(tempfile.mkdtemp(), 'data'))
 New in version 2.0.
 
 format(source)
 Specifies the underlying output data source.
 
 Parameters:	source – string, name of the data source, e.g. ‘json’, ‘parquet’.
->>> df.write.format('json').save(os.path.join(tempfile.mkdtemp(), 'data'))
+     df.write.format('json').save(os.path.join(tempfile.mkdtemp(), 'data'))
 New in version 1.4.
 
 insertInto(tableName, overwrite=False)
@@ -2118,7 +2118,7 @@ overwrite: Overwrite existing data.
 ignore: Silently ignore this operation if data already exists.
 error (default case): Throw an exception if data already exists.
 compression – compression codec to use when saving to file. This can be one of the known case-insensitive shorten names (none, bzip2, gzip, lz4, snappy and deflate).
->>> df.write.json(os.path.join(tempfile.mkdtemp(), 'data'))
+     df.write.json(os.path.join(tempfile.mkdtemp(), 'data'))
 New in version 1.4.
 
 mode(saveMode)
@@ -2130,7 +2130,7 @@ append: Append contents of this DataFrame to existing data.
 overwrite: Overwrite existing data.
 error: Throw an exception if data already exists.
 ignore: Silently ignore this operation if data already exists.
->>> df.write.mode('append').parquet(os.path.join(tempfile.mkdtemp(), 'data'))
+     df.write.mode('append').parquet(os.path.join(tempfile.mkdtemp(), 'data'))
 New in version 1.4.
 
 option(key, value)
@@ -2157,8 +2157,8 @@ ignore: Silently ignore this operation if data already exists.
 error (default case): Throw an exception if data already exists.
 partitionBy – names of partitioning columns
 compression – compression codec to use when saving to file. This can be one of the known case-insensitive shorten names (none, snappy, zlib, and lzo). This will override orc.compress. If None is set, it uses the default value, snappy.
->>> orc_df = spark.read.orc('python/test_support/sql/orc_partitioned')
->>> orc_df.write.orc(os.path.join(tempfile.mkdtemp(), 'data'))
+     orc_df = spark.read.orc('python/test_support/sql/orc_partitioned')
+     orc_df.write.orc(os.path.join(tempfile.mkdtemp(), 'data'))
 New in version 1.5.
 
 parquet(path, mode=None, partitionBy=None, compression=None)
@@ -2174,7 +2174,7 @@ ignore: Silently ignore this operation if data already exists.
 error (default case): Throw an exception if data already exists.
 partitionBy – names of partitioning columns
 compression – compression codec to use when saving to file. This can be one of the known case-insensitive shorten names (none, snappy, gzip, and lzo). This will override spark.sql.parquet.compression.codec. If None is set, it uses the value specified in spark.sql.parquet.compression.codec.
->>> df.write.parquet(os.path.join(tempfile.mkdtemp(), 'data'))
+     df.write.parquet(os.path.join(tempfile.mkdtemp(), 'data'))
 New in version 1.4.
 
 partitionBy(*cols)
@@ -2183,7 +2183,7 @@ Partitions the output by the given columns on the file system.
 If specified, the output is laid out on the file system similar to Hive’s partitioning scheme.
 
 Parameters:	cols – name of columns
->>> df.write.partitionBy('year', 'month').parquet(os.path.join(tempfile.mkdtemp(), 'data'))
+     df.write.partitionBy('year', 'month').parquet(os.path.join(tempfile.mkdtemp(), 'data'))
 New in version 1.4.
 
 save(path=None, format=None, mode=None, partitionBy=None, **options)
@@ -2202,7 +2202,7 @@ ignore: Silently ignore this operation if data already exists.
 error (default case): Throw an exception if data already exists.
 partitionBy – names of partitioning columns
 options – all other string options
->>> df.write.mode('append').parquet(os.path.join(tempfile.mkdtemp(), 'data'))
+     df.write.mode('append').parquet(os.path.join(tempfile.mkdtemp(), 'data'))
 New in version 1.4.
 
 saveAsTable(name, format=None, mode=None, partitionBy=None, **options)
@@ -2364,28 +2364,28 @@ This is the data type representing a Row.
 
 Iterating a StructType will iterate its StructField`s. A contained :class:`StructField can be accessed by name or position.
 
->>> struct1 = StructType([StructField("f1", StringType(), True)])
->>> struct1["f1"]
+     struct1 = StructType([StructField("f1", StringType(), True)])
+     struct1["f1"]
 StructField(f1,StringType,true)
->>> struct1[0]
+     struct1[0]
 StructField(f1,StringType,true)
 add(field, data_type=None, nullable=True, metadata=None)[source]
 Construct a StructType by adding new elements to it to define the schema. The method accepts either:
 
 A single parameter which is a StructField object.
 Between 2 and 4 parameters as (name, data_type, nullable (optional), metadata(optional). The data_type parameter may be either a String or a DataType object.
->>> struct1 = StructType().add("f1", StringType(), True).add("f2", StringType(), True, None)
->>> struct2 = StructType([StructField("f1", StringType(), True), \
+     struct1 = StructType().add("f1", StringType(), True).add("f2", StringType(), True, None)
+     struct2 = StructType([StructField("f1", StringType(), True), \
 ...     StructField("f2", StringType(), True, None)])
->>> struct1 == struct2
+     struct1 == struct2
 True
->>> struct1 = StructType().add(StructField("f1", StringType(), True))
->>> struct2 = StructType([StructField("f1", StringType(), True)])
->>> struct1 == struct2
+     struct1 = StructType().add(StructField("f1", StringType(), True))
+     struct2 = StructType([StructField("f1", StringType(), True)])
+     struct1 == struct2
 True
->>> struct1 = StructType().add("f1", "string", True)
->>> struct2 = StructType([StructField("f1", StringType(), True)])
->>> struct1 == struct2
+     struct1 = StructType().add("f1", "string", True)
+     struct2 = StructType([StructField("f1", StringType(), True)])
+     struct1 == struct2
 True
 Parameters:	
 field – Either the name of the field or a StructField object
@@ -2416,15 +2416,15 @@ New in version 1.4.
 pyspark.sql.functions.add_months(start, months)[source]
 Returns the date that is months months after start
 
->>> df = spark.createDataFrame([('2015-04-08',)], ['d'])
->>> df.select(add_months(df.d, 1).alias('d')).collect()
+     df = spark.createDataFrame([('2015-04-08',)], ['d'])
+     df.select(add_months(df.d, 1).alias('d')).collect()
 [Row(d=datetime.date(2015, 5, 8))]
 New in version 1.5.
 
 pyspark.sql.functions.approxCountDistinct(col, rsd=None)[source]
 Returns a new Column for approximate distinct count of col.
 
->>> df.agg(approxCountDistinct(df.age).alias('c')).collect()
+     df.agg(approxCountDistinct(df.age).alias('c')).collect()
 [Row(c=2)]
 New in version 1.3.
 
@@ -2432,9 +2432,9 @@ pyspark.sql.functions.array(*cols)[source]
 Creates a new array column.
 
 Parameters:	cols – list of column names (string) or list of Column expressions that have the same data type.
->>> df.select(array('age', 'age').alias("arr")).collect()
+     df.select(array('age', 'age').alias("arr")).collect()
 [Row(arr=[2, 2]), Row(arr=[5, 5])]
->>> df.select(array([df.age, df.age]).alias("arr")).collect()
+     df.select(array([df.age, df.age]).alias("arr")).collect()
 [Row(arr=[2, 2]), Row(arr=[5, 5])]
 New in version 1.4.
 
@@ -2444,8 +2444,8 @@ Collection function: returns True if the array contains the given value. The col
 Parameters:	
 col – name of column containing array
 value – value to check for in array
->>> df = spark.createDataFrame([(["a", "b", "c"],), ([],)], ['data'])
->>> df.select(array_contains(df.data, "a")).collect()
+     df = spark.createDataFrame([(["a", "b", "c"],), ([],)], ['data'])
+     df.select(array_contains(df.data, "a")).collect()
 [Row(array_contains(data, a)=True), Row(array_contains(data, a)=False)]
 New in version 1.5.
 
@@ -2487,7 +2487,7 @@ New in version 1.5.
 pyspark.sql.functions.bin(col)[source]
 Returns the string representation of the binary value of the given column.
 
->>> df.select(bin(df.age).alias('c')).collect()
+     df.select(bin(df.age).alias('c')).collect()
 [Row(c=u'10'), Row(c=u'101')]
 New in version 1.5.
 
@@ -2504,7 +2504,7 @@ New in version 1.6.
 pyspark.sql.functions.bround(col, scale=0)[source]
 Round the given value to scale decimal places using HALF_EVEN rounding mode if scale >= 0 or at integral part when scale < 0.
 
->>> spark.createDataFrame([(2.5,)], ['a']).select(bround('a', 0).alias('r')).collect()
+     spark.createDataFrame([(2.5,)], ['a']).select(bround('a', 0).alias('r')).collect()
 [Row(r=2.0)]
 New in version 2.0.
 
@@ -2521,8 +2521,8 @@ New in version 1.4.
 pyspark.sql.functions.coalesce(*cols)[source]
 Returns the first column that is not null.
 
->>> cDf = spark.createDataFrame([(None, None), (1, None), (None, 2)], ("a", "b"))
->>> cDf.show()
+     cDf = spark.createDataFrame([(None, None), (1, None), (None, 2)], ("a", "b"))
+     cDf.show()
 +----+----+
 |   a|   b|
 +----+----+
@@ -2530,7 +2530,7 @@ Returns the first column that is not null.
 |   1|null|
 |null|   2|
 +----+----+
->>> cDf.select(coalesce(cDf["a"], cDf["b"])).show()
+     cDf.select(coalesce(cDf["a"], cDf["b"])).show()
 +--------------+
 |coalesce(a, b)|
 +--------------+
@@ -2538,7 +2538,7 @@ Returns the first column that is not null.
 |             1|
 |             2|
 +--------------+
->>> cDf.select('*', coalesce(cDf["a"], lit(0.0))).show()
+     cDf.select('*', coalesce(cDf["a"], lit(0.0))).show()
 +----+----+----------------+
 |   a|   b|coalesce(a, 0.0)|
 +----+----+----------------+
@@ -2571,34 +2571,34 @@ New in version 1.3.
 pyspark.sql.functions.concat(*cols)[source]
 Concatenates multiple input string columns together into a single string column.
 
->>> df = spark.createDataFrame([('abcd','123')], ['s', 'd'])
->>> df.select(concat(df.s, df.d).alias('s')).collect()
+     df = spark.createDataFrame([('abcd','123')], ['s', 'd'])
+     df.select(concat(df.s, df.d).alias('s')).collect()
 [Row(s=u'abcd123')]
 New in version 1.5.
 
 pyspark.sql.functions.concat_ws(sep, *cols)[source]
 Concatenates multiple input string columns together into a single string column, using the given separator.
 
->>> df = spark.createDataFrame([('abcd','123')], ['s', 'd'])
->>> df.select(concat_ws('-', df.s, df.d).alias('s')).collect()
+     df = spark.createDataFrame([('abcd','123')], ['s', 'd'])
+     df.select(concat_ws('-', df.s, df.d).alias('s')).collect()
 [Row(s=u'abcd-123')]
 New in version 1.5.
 
 pyspark.sql.functions.conv(col, fromBase, toBase)[source]
 Convert a number in a string column from one base to another.
 
->>> df = spark.createDataFrame([("010101",)], ['n'])
->>> df.select(conv(df.n, 2, 16).alias('hex')).collect()
+     df = spark.createDataFrame([("010101",)], ['n'])
+     df.select(conv(df.n, 2, 16).alias('hex')).collect()
 [Row(hex=u'15')]
 New in version 1.5.
 
 pyspark.sql.functions.corr(col1, col2)[source]
 Returns a new Column for the Pearson Correlation Coefficient for col1 and col2.
 
->>> a = range(20)
->>> b = [2 * x for x in range(20)]
->>> df = spark.createDataFrame(zip(a, b), ["a", "b"])
->>> df.agg(corr("a", "b").alias('c')).collect()
+     a = range(20)
+     b = [2 * x for x in range(20)]
+     df = spark.createDataFrame(zip(a, b), ["a", "b"])
+     df.agg(corr("a", "b").alias('c')).collect()
 [Row(c=1.0)]
 New in version 1.6.
 
@@ -2620,36 +2620,36 @@ New in version 1.3.
 pyspark.sql.functions.countDistinct(col, *cols)[source]
 Returns a new Column for distinct count of col or cols.
 
->>> df.agg(countDistinct(df.age, df.name).alias('c')).collect()
+     df.agg(countDistinct(df.age, df.name).alias('c')).collect()
 [Row(c=2)]
->>> df.agg(countDistinct("age", "name").alias('c')).collect()
+     df.agg(countDistinct("age", "name").alias('c')).collect()
 [Row(c=2)]
 New in version 1.3.
 
 pyspark.sql.functions.covar_pop(col1, col2)[source]
 Returns a new Column for the population covariance of col1 and col2.
 
->>> a = [1] * 10
->>> b = [1] * 10
->>> df = spark.createDataFrame(zip(a, b), ["a", "b"])
->>> df.agg(covar_pop("a", "b").alias('c')).collect()
+     a = [1] * 10
+     b = [1] * 10
+     df = spark.createDataFrame(zip(a, b), ["a", "b"])
+     df.agg(covar_pop("a", "b").alias('c')).collect()
 [Row(c=0.0)]
 New in version 2.0.
 
 pyspark.sql.functions.covar_samp(col1, col2)[source]
 Returns a new Column for the sample covariance of col1 and col2.
 
->>> a = [1] * 10
->>> b = [1] * 10
->>> df = spark.createDataFrame(zip(a, b), ["a", "b"])
->>> df.agg(covar_samp("a", "b").alias('c')).collect()
+     a = [1] * 10
+     b = [1] * 10
+     df = spark.createDataFrame(zip(a, b), ["a", "b"])
+     df.agg(covar_samp("a", "b").alias('c')).collect()
 [Row(c=0.0)]
 New in version 2.0.
 
 pyspark.sql.functions.crc32(col)[source]
 Calculates the cyclic redundancy check value (CRC32) of a binary column and returns the value as a bigint.
 
->>> spark.createDataFrame([('ABC',)], ['a']).select(crc32('a').alias('crc32')).collect()
+     spark.createDataFrame([('ABC',)], ['a']).select(crc32('a').alias('crc32')).collect()
 [Row(crc32=2743272264)]
 New in version 1.5.
 
@@ -2657,9 +2657,9 @@ pyspark.sql.functions.create_map(*cols)[source]
 Creates a new map column.
 
 Parameters:	cols – list of column names (string) or list of Column expressions that grouped as key-value pairs, e.g. (key1, value1, key2, value2, ...).
->>> df.select(create_map('name', 'age').alias("map")).collect()
+     df.select(create_map('name', 'age').alias("map")).collect()
 [Row(map={u'Alice': 2}), Row(map={u'Bob': 5})]
->>> df.select(create_map([df.name, df.age]).alias("map")).collect()
+     df.select(create_map([df.name, df.age]).alias("map")).collect()
 [Row(map={u'Alice': 2}), Row(map={u'Bob': 5})]
 New in version 2.0.
 
@@ -2679,8 +2679,8 @@ Returns the current timestamp as a timestamp column.
 pyspark.sql.functions.date_add(start, days)[source]
 Returns the date that is days days after start
 
->>> df = spark.createDataFrame([('2015-04-08',)], ['d'])
->>> df.select(date_add(df.d, 1).alias('d')).collect()
+     df = spark.createDataFrame([('2015-04-08',)], ['d'])
+     df.select(date_add(df.d, 1).alias('d')).collect()
 [Row(d=datetime.date(2015, 4, 9))]
 New in version 1.5.
 
@@ -2691,40 +2691,40 @@ A pattern could be for instance dd.MM.yyyy and could return a string like ‘18.
 
 NOTE: Use when ever possible specialized functions like year. These benefit from a specialized implementation.
 
->>> df = spark.createDataFrame([('2015-04-08',)], ['a'])
->>> df.select(date_format('a', 'MM/dd/yyy').alias('date')).collect()
+     df = spark.createDataFrame([('2015-04-08',)], ['a'])
+     df.select(date_format('a', 'MM/dd/yyy').alias('date')).collect()
 [Row(date=u'04/08/2015')]
 New in version 1.5.
 
 pyspark.sql.functions.date_sub(start, days)[source]
 Returns the date that is days days before start
 
->>> df = spark.createDataFrame([('2015-04-08',)], ['d'])
->>> df.select(date_sub(df.d, 1).alias('d')).collect()
+     df = spark.createDataFrame([('2015-04-08',)], ['d'])
+     df.select(date_sub(df.d, 1).alias('d')).collect()
 [Row(d=datetime.date(2015, 4, 7))]
 New in version 1.5.
 
 pyspark.sql.functions.datediff(end, start)[source]
 Returns the number of days from start to end.
 
->>> df = spark.createDataFrame([('2015-04-08','2015-05-10')], ['d1', 'd2'])
->>> df.select(datediff(df.d2, df.d1).alias('diff')).collect()
+     df = spark.createDataFrame([('2015-04-08','2015-05-10')], ['d1', 'd2'])
+     df.select(datediff(df.d2, df.d1).alias('diff')).collect()
 [Row(diff=32)]
 New in version 1.5.
 
 pyspark.sql.functions.dayofmonth(col)[source]
 Extract the day of the month of a given date as integer.
 
->>> df = spark.createDataFrame([('2015-04-08',)], ['a'])
->>> df.select(dayofmonth('a').alias('day')).collect()
+     df = spark.createDataFrame([('2015-04-08',)], ['a'])
+     df.select(dayofmonth('a').alias('day')).collect()
 [Row(day=8)]
 New in version 1.5.
 
 pyspark.sql.functions.dayofyear(col)[source]
 Extract the day of the year of a given date as integer.
 
->>> df = spark.createDataFrame([('2015-04-08',)], ['a'])
->>> df.select(dayofyear('a').alias('day')).collect()
+     df = spark.createDataFrame([('2015-04-08',)], ['a'])
+     df.select(dayofyear('a').alias('day')).collect()
 [Row(day=98)]
 New in version 1.5.
 
@@ -2758,11 +2758,11 @@ New in version 1.4.
 pyspark.sql.functions.explode(col)[source]
 Returns a new row for each element in the given array or map.
 
->>> from pyspark.sql import Row
->>> eDF = spark.createDataFrame([Row(a=1, intlist=[1,2,3], mapfield={"a": "b"})])
->>> eDF.select(explode(eDF.intlist).alias("anInt")).collect()
+     from pyspark.sql import Row
+     eDF = spark.createDataFrame([Row(a=1, intlist=[1,2,3], mapfield={"a": "b"})])
+     eDF.select(explode(eDF.intlist).alias("anInt")).collect()
 [Row(anInt=1), Row(anInt=2), Row(anInt=3)]
->>> eDF.select(explode(eDF.mapfield).alias("key", "value")).show()
+     eDF.select(explode(eDF.mapfield).alias("key", "value")).show()
 +---+-----+
 |key|value|
 +---+-----+
@@ -2778,15 +2778,15 @@ New in version 1.4.
 pyspark.sql.functions.expr(str)[source]
 Parses the expression string into the column that it represents
 
->>> df.select(expr("length(name)")).collect()
+     df.select(expr("length(name)")).collect()
 [Row(length(name)=5), Row(length(name)=3)]
 New in version 1.5.
 
 pyspark.sql.functions.factorial(col)[source]
 Computes the factorial of the given value.
 
->>> df = spark.createDataFrame([(5,)], ['n'])
->>> df.select(factorial(df.n).alias('f')).collect()
+     df = spark.createDataFrame([(5,)], ['n'])
+     df.select(factorial(df.n).alias('f')).collect()
 [Row(f=120)]
 New in version 1.5.
 
@@ -2808,7 +2808,7 @@ Formats the number X to a format like ‘#,–#,–#.–’, rounded to d decima
 Parameters:	
 col – the column name of the numeric value to be formatted
 d – the N decimal places
->>> spark.createDataFrame([(5,)], ['a']).select(format_number('a', 4).alias('v')).collect()
+     spark.createDataFrame([(5,)], ['a']).select(format_number('a', 4).alias('v')).collect()
 [Row(v=u'5.0000')]
 New in version 1.5.
 
@@ -2818,8 +2818,8 @@ Formats the arguments in printf-style and returns the result as a string column.
 Parameters:	
 col – the column name of the numeric value to be formatted
 d – the N decimal places
->>> df = spark.createDataFrame([(5, "hello")], ['a', 'b'])
->>> df.select(format_string('%d %s', df.a, df.b).alias('v')).collect()
+     df = spark.createDataFrame([(5, "hello")], ['a', 'b'])
+     df.select(format_string('%d %s', df.a, df.b).alias('v')).collect()
 [Row(v=u'5 hello')]
 New in version 1.5.
 
@@ -2831,8 +2831,8 @@ New in version 1.5.
 pyspark.sql.functions.from_utc_timestamp(timestamp, tz)[source]
 Assumes given timestamp is UTC and converts to given timezone.
 
->>> df = spark.createDataFrame([('1997-02-28 10:30:00',)], ['t'])
->>> df.select(from_utc_timestamp(df.t, "PST").alias('t')).collect()
+     df = spark.createDataFrame([('1997-02-28 10:30:00',)], ['t'])
+     df.select(from_utc_timestamp(df.t, "PST").alias('t')).collect()
 [Row(t=datetime.datetime(1997, 2, 28, 2, 30))]
 New in version 1.5.
 
@@ -2842,9 +2842,9 @@ Extracts json object from a json string based on json path specified, and return
 Parameters:	
 col – string column in json format
 path – path to the json object to extract
->>> data = [("1", '''{"f1": "value1", "f2": "value2"}'''), ("2", '''{"f1": "value12"}''')]
->>> df = spark.createDataFrame(data, ("key", "jstring"))
->>> df.select(df.key, get_json_object(df.jstring, '$.f1').alias("c0"), \
+     data = [("1", '''{"f1": "value1", "f2": "value2"}'''), ("2", '''{"f1": "value12"}''')]
+     df = spark.createDataFrame(data, ("key", "jstring"))
+     df.select(df.key, get_json_object(df.jstring, '$.f1').alias("c0"), \
 ...                   get_json_object(df.jstring, '$.f2').alias("c1") ).collect()
 [Row(key=u'1', c0=u'value1', c1=u'value2'), Row(key=u'2', c0=u'value12', c1=None)]
 New in version 1.6.
@@ -2852,15 +2852,15 @@ New in version 1.6.
 pyspark.sql.functions.greatest(*cols)[source]
 Returns the greatest value of the list of column names, skipping null values. This function takes at least 2 parameters. It will return null iff all parameters are null.
 
->>> df = spark.createDataFrame([(1, 4, 3)], ['a', 'b', 'c'])
->>> df.select(greatest(df.a, df.b, df.c).alias("greatest")).collect()
+     df = spark.createDataFrame([(1, 4, 3)], ['a', 'b', 'c'])
+     df.select(greatest(df.a, df.b, df.c).alias("greatest")).collect()
 [Row(greatest=4)]
 New in version 1.5.
 
 pyspark.sql.functions.grouping(col)[source]
 Aggregate function: indicates whether a specified column in a GROUP BY list is aggregated or not, returns 1 for aggregated or 0 for not aggregated in the result set.
 
->>> df.cube("name").agg(grouping("name"), sum("age")).orderBy("name").show()
+     df.cube("name").agg(grouping("name"), sum("age")).orderBy("name").show()
 +-----+--------------+--------+
 | name|grouping(name)|sum(age)|
 +-----+--------------+--------+
@@ -2876,7 +2876,7 @@ Aggregate function: returns the level of grouping, equals to
 (grouping(c1) << (n-1)) + (grouping(c2) << (n-2)) + ... + grouping(cn)
 Note: the list of columns should match with grouping columns exactly, or empty (means all the grouping columns).
 
->>> df.cube("name").agg(grouping_id(), sum("age")).orderBy("name").show()
+     df.cube("name").agg(grouping_id(), sum("age")).orderBy("name").show()
 +-----+-------------+--------+
 | name|grouping_id()|sum(age)|
 +-----+-------------+--------+
@@ -2889,22 +2889,22 @@ New in version 2.0.
 pyspark.sql.functions.hash(*cols)[source]
 Calculates the hash code of given columns, and returns the result as an int column.
 
->>> spark.createDataFrame([('ABC',)], ['a']).select(hash('a').alias('hash')).collect()
+     spark.createDataFrame([('ABC',)], ['a']).select(hash('a').alias('hash')).collect()
 [Row(hash=-757602832)]
 New in version 2.0.
 
 pyspark.sql.functions.hex(col)[source]
 Computes hex value of the given column, which could be StringType, BinaryType, IntegerType or LongType.
 
->>> spark.createDataFrame([('ABC', 3)], ['a', 'b']).select(hex('a'), hex('b')).collect()
+     spark.createDataFrame([('ABC', 3)], ['a', 'b']).select(hex('a'), hex('b')).collect()
 [Row(hex(a)=u'414243', hex(b)=u'3')]
 New in version 1.5.
 
 pyspark.sql.functions.hour(col)[source]
 Extract the hours of a given date as integer.
 
->>> df = spark.createDataFrame([('2015-04-08 13:08:15',)], ['a'])
->>> df.select(hour('a').alias('hour')).collect()
+     df = spark.createDataFrame([('2015-04-08 13:08:15',)], ['a'])
+     df.select(hour('a').alias('hour')).collect()
 [Row(hour=13)]
 New in version 1.5.
 
@@ -2916,7 +2916,7 @@ New in version 1.4.
 pyspark.sql.functions.initcap(col)[source]
 Translate the first letter of each word to upper case in the sentence.
 
->>> spark.createDataFrame([('ab cd',)], ['a']).select(initcap("a").alias('v')).collect()
+     spark.createDataFrame([('ab cd',)], ['a']).select(initcap("a").alias('v')).collect()
 [Row(v=u'Ab Cd')]
 New in version 1.5.
 
@@ -2930,24 +2930,24 @@ Locate the position of the first occurrence of substr column in the given string
 
 NOTE: The position is not zero based, but 1 based index, returns 0 if substr could not be found in str.
 
->>> df = spark.createDataFrame([('abcd',)], ['s',])
->>> df.select(instr(df.s, 'b').alias('s')).collect()
+     df = spark.createDataFrame([('abcd',)], ['s',])
+     df.select(instr(df.s, 'b').alias('s')).collect()
 [Row(s=2)]
 New in version 1.5.
 
 pyspark.sql.functions.isnan(col)[source]
 An expression that returns true iff the column is NaN.
 
->>> df = spark.createDataFrame([(1.0, float('nan')), (float('nan'), 2.0)], ("a", "b"))
->>> df.select(isnan("a").alias("r1"), isnan(df.a).alias("r2")).collect()
+     df = spark.createDataFrame([(1.0, float('nan')), (float('nan'), 2.0)], ("a", "b"))
+     df.select(isnan("a").alias("r1"), isnan(df.a).alias("r2")).collect()
 [Row(r1=False, r2=False), Row(r1=True, r2=True)]
 New in version 1.6.
 
 pyspark.sql.functions.isnull(col)[source]
 An expression that returns true iff the column is null.
 
->>> df = spark.createDataFrame([(1, None), (None, 2)], ("a", "b"))
->>> df.select(isnull("a").alias("r1"), isnull(df.a).alias("r2")).collect()
+     df = spark.createDataFrame([(1, None), (None, 2)], ("a", "b"))
+     df.select(isnull("a").alias("r1"), isnull(df.a).alias("r2")).collect()
 [Row(r1=False, r2=False), Row(r1=True, r2=True)]
 New in version 1.6.
 
@@ -2957,9 +2957,9 @@ Creates a new row for a json column according to the given field names.
 Parameters:	
 col – string column in json format
 fields – list of fields to extract
->>> data = [("1", '''{"f1": "value1", "f2": "value2"}'''), ("2", '''{"f1": "value12"}''')]
->>> df = spark.createDataFrame(data, ("key", "jstring"))
->>> df.select(df.key, json_tuple(df.jstring, 'f1', 'f2')).collect()
+     data = [("1", '''{"f1": "value1", "f2": "value2"}'''), ("2", '''{"f1": "value12"}''')]
+     df = spark.createDataFrame(data, ("key", "jstring"))
+     df.select(df.key, json_tuple(df.jstring, 'f1', 'f2')).collect()
 [Row(key=u'1', c0=u'value1', c1=u'value2'), Row(key=u'2', c0=u'value12', c1=None)]
 New in version 1.6.
 
@@ -2989,8 +2989,8 @@ New in version 1.3.
 pyspark.sql.functions.last_day(date)[source]
 Returns the last day of the month which the given date belongs to.
 
->>> df = spark.createDataFrame([('1997-02-10',)], ['d'])
->>> df.select(last_day(df.d).alias('date')).collect()
+     df = spark.createDataFrame([('1997-02-10',)], ['d'])
+     df.select(last_day(df.d).alias('date')).collect()
 [Row(date=datetime.date(1997, 2, 28))]
 New in version 1.5.
 
@@ -3008,23 +3008,23 @@ New in version 1.4.
 pyspark.sql.functions.least(*cols)[source]
 Returns the least value of the list of column names, skipping null values. This function takes at least 2 parameters. It will return null iff all parameters are null.
 
->>> df = spark.createDataFrame([(1, 4, 3)], ['a', 'b', 'c'])
->>> df.select(least(df.a, df.b, df.c).alias("least")).collect()
+     df = spark.createDataFrame([(1, 4, 3)], ['a', 'b', 'c'])
+     df.select(least(df.a, df.b, df.c).alias("least")).collect()
 [Row(least=1)]
 New in version 1.5.
 
 pyspark.sql.functions.length(col)[source]
 Calculates the length of a string or binary expression.
 
->>> spark.createDataFrame([('ABC',)], ['a']).select(length('a').alias('length')).collect()
+     spark.createDataFrame([('ABC',)], ['a']).select(length('a').alias('length')).collect()
 [Row(length=3)]
 New in version 1.5.
 
 pyspark.sql.functions.levenshtein(left, right)[source]
 Computes the Levenshtein distance of the two given strings.
 
->>> df0 = spark.createDataFrame([('kitten', 'sitting',)], ['l', 'r'])
->>> df0.select(levenshtein('l', 'r').alias('d')).collect()
+     df0 = spark.createDataFrame([('kitten', 'sitting',)], ['l', 'r'])
+     df0.select(levenshtein('l', 'r').alias('d')).collect()
 [Row(d=3)]
 New in version 1.5.
 
@@ -3042,8 +3042,8 @@ Parameters:
 substr – a string
 str – a Column of StringType
 pos – start position (zero based)
->>> df = spark.createDataFrame([('abcd',)], ['s',])
->>> df.select(locate('b', df.s, 1).alias('s')).collect()
+     df = spark.createDataFrame([('abcd',)], ['s',])
+     df.select(locate('b', df.s, 1).alias('s')).collect()
 [Row(s=2)]
 New in version 1.5.
 
@@ -3052,9 +3052,9 @@ Returns the first argument-based logarithm of the second argument.
 
 If there is only one argument, then this takes the natural logarithm of the argument.
 
->>> df.select(log(10.0, df.age).alias('ten')).rdd.map(lambda l: str(l.ten)[:7]).collect()
+     df.select(log(10.0, df.age).alias('ten')).rdd.map(lambda l: str(l.ten)[:7]).collect()
 ['0.30102', '0.69897']
->>> df.select(log(df.age).alias('e')).rdd.map(lambda l: str(l.e)[:7]).collect()
+     df.select(log(df.age).alias('e')).rdd.map(lambda l: str(l.e)[:7]).collect()
 ['0.69314', '1.60943']
 New in version 1.5.
 
@@ -3071,7 +3071,7 @@ New in version 1.4.
 pyspark.sql.functions.log2(col)[source]
 Returns the base-2 logarithm of the argument.
 
->>> spark.createDataFrame([(4,)], ['a']).select(log2('a').alias('log2')).collect()
+     spark.createDataFrame([(4,)], ['a']).select(log2('a').alias('log2')).collect()
 [Row(log2=2.0)]
 New in version 1.5.
 
@@ -3083,8 +3083,8 @@ New in version 1.5.
 pyspark.sql.functions.lpad(col, len, pad)[source]
 Left-pad the string column to width len with pad.
 
->>> df = spark.createDataFrame([('abcd',)], ['s',])
->>> df.select(lpad(df.s, 6, '#').alias('s')).collect()
+     df = spark.createDataFrame([('abcd',)], ['s',])
+     df.select(lpad(df.s, 6, '#').alias('s')).collect()
 [Row(s=u'##abcd')]
 New in version 1.5.
 
@@ -3101,7 +3101,7 @@ New in version 1.3.
 pyspark.sql.functions.md5(col)[source]
 Calculates the MD5 digest and returns the value as a 32 character hex string.
 
->>> spark.createDataFrame([('ABC',)], ['a']).select(md5('a').alias('hash')).collect()
+     spark.createDataFrame([('ABC',)], ['a']).select(md5('a').alias('hash')).collect()
 [Row(hash=u'902fbdd2b1df0c4f70b4a5d23525e932')]
 New in version 1.5.
 
@@ -3118,8 +3118,8 @@ New in version 1.3.
 pyspark.sql.functions.minute(col)[source]
 Extract the minutes of a given date as integer.
 
->>> df = spark.createDataFrame([('2015-04-08 13:08:15',)], ['a'])
->>> df.select(minute('a').alias('minute')).collect()
+     df = spark.createDataFrame([('2015-04-08 13:08:15',)], ['a'])
+     df.select(minute('a').alias('minute')).collect()
 [Row(minute=8)]
 New in version 1.5.
 
@@ -3130,24 +3130,24 @@ The generated ID is guaranteed to be monotonically increasing and unique, but no
 
 As an example, consider a DataFrame with two partitions, each with 3 records. This expression would return the following IDs: 0, 1, 2, 8589934592 (1L << 33), 8589934593, 8589934594.
 
->>> df0 = sc.parallelize(range(2), 2).mapPartitions(lambda x: [(1,), (2,), (3,)]).toDF(['col1'])
->>> df0.select(monotonically_increasing_id().alias('id')).collect()
+     df0 = sc.parallelize(range(2), 2).mapPartitions(lambda x: [(1,), (2,), (3,)]).toDF(['col1'])
+     df0.select(monotonically_increasing_id().alias('id')).collect()
 [Row(id=0), Row(id=1), Row(id=2), Row(id=8589934592), Row(id=8589934593), Row(id=8589934594)]
 New in version 1.6.
 
 pyspark.sql.functions.month(col)[source]
 Extract the month of a given date as integer.
 
->>> df = spark.createDataFrame([('2015-04-08',)], ['a'])
->>> df.select(month('a').alias('month')).collect()
+     df = spark.createDataFrame([('2015-04-08',)], ['a'])
+     df.select(month('a').alias('month')).collect()
 [Row(month=4)]
 New in version 1.5.
 
 pyspark.sql.functions.months_between(date1, date2)[source]
 Returns the number of months between date1 and date2.
 
->>> df = spark.createDataFrame([('1997-02-28 10:30:00', '1996-10-30')], ['t', 'd'])
->>> df.select(months_between(df.t, df.d).alias('months')).collect()
+     df = spark.createDataFrame([('1997-02-28 10:30:00', '1996-10-30')], ['t', 'd'])
+     df.select(months_between(df.t, df.d).alias('months')).collect()
 [Row(months=3.9495967...)]
 New in version 1.5.
 
@@ -3156,8 +3156,8 @@ Returns col1 if it is not NaN, or col2 if col1 is NaN.
 
 Both inputs should be floating point columns (DoubleType or FloatType).
 
->>> df = spark.createDataFrame([(1.0, float('nan')), (float('nan'), 2.0)], ("a", "b"))
->>> df.select(nanvl("a", "b").alias("r1"), nanvl(df.a, df.b).alias("r2")).collect()
+     df = spark.createDataFrame([(1.0, float('nan')), (float('nan'), 2.0)], ("a", "b"))
+     df.select(nanvl("a", "b").alias("r1"), nanvl(df.a, df.b).alias("r2")).collect()
 [Row(r1=1.0, r2=1.0), Row(r1=2.0, r2=2.0)]
 New in version 1.6.
 
@@ -3166,8 +3166,8 @@ Returns the first date which is later than the value of the date column.
 
 Day of the week parameter is case insensitive, and accepts:
 “Mon”, “Tue”, “Wed”, “Thu”, “Fri”, “Sat”, “Sun”.
->>> df = spark.createDataFrame([('2015-07-27',)], ['d'])
->>> df.select(next_day(df.d, 'Sun').alias('date')).collect()
+     df = spark.createDataFrame([('2015-07-27',)], ['d'])
+     df.select(next_day(df.d, 'Sun').alias('date')).collect()
 [Row(date=datetime.date(2015, 8, 2))]
 New in version 1.5.
 
@@ -3187,11 +3187,11 @@ New in version 1.6.
 pyspark.sql.functions.posexplode(col)[source]
 Returns a new row for each element with position in the given array or map.
 
->>> from pyspark.sql import Row
->>> eDF = spark.createDataFrame([Row(a=1, intlist=[1,2,3], mapfield={"a": "b"})])
->>> eDF.select(posexplode(eDF.intlist)).collect()
+     from pyspark.sql import Row
+     eDF = spark.createDataFrame([Row(a=1, intlist=[1,2,3], mapfield={"a": "b"})])
+     eDF.select(posexplode(eDF.intlist)).collect()
 [Row(pos=0, col=1), Row(pos=1, col=2), Row(pos=2, col=3)]
->>> eDF.select(posexplode(eDF.mapfield)).show()
+     eDF.select(posexplode(eDF.mapfield)).show()
 +---+---+-----+
 |pos|key|value|
 +---+---+-----+
@@ -3207,8 +3207,8 @@ New in version 1.4.
 pyspark.sql.functions.quarter(col)[source]
 Extract the quarter of a given date as integer.
 
->>> df = spark.createDataFrame([('2015-04-08',)], ['a'])
->>> df.select(quarter('a').alias('quarter')).collect()
+     df = spark.createDataFrame([('2015-04-08',)], ['a'])
+     df.select(quarter('a').alias('quarter')).collect()
 [Row(quarter=2)]
 New in version 1.5.
 
@@ -3234,24 +3234,24 @@ New in version 1.6.
 pyspark.sql.functions.regexp_extract(str, pattern, idx)[source]
 Extract a specific(idx) group identified by a java regex, from the specified string column.
 
->>> df = spark.createDataFrame([('100-200',)], ['str'])
->>> df.select(regexp_extract('str', '(\d+)-(\d+)', 1).alias('d')).collect()
+     df = spark.createDataFrame([('100-200',)], ['str'])
+     df.select(regexp_extract('str', '(\d+)-(\d+)', 1).alias('d')).collect()
 [Row(d=u'100')]
 New in version 1.5.
 
 pyspark.sql.functions.regexp_replace(str, pattern, replacement)[source]
 Replace all substrings of the specified string value that match regexp with rep.
 
->>> df = spark.createDataFrame([('100-200',)], ['str'])
->>> df.select(regexp_replace('str', '(\d+)', '--').alias('d')).collect()
+     df = spark.createDataFrame([('100-200',)], ['str'])
+     df.select(regexp_replace('str', '(\d+)', '--').alias('d')).collect()
 [Row(d=u'-----')]
 New in version 1.5.
 
 pyspark.sql.functions.repeat(col, n)[source]
 Repeats a string column n times, and returns it as a new string column.
 
->>> df = spark.createDataFrame([('ab',)], ['s',])
->>> df.select(repeat(df.s, 3).alias('s')).collect()
+     df = spark.createDataFrame([('ab',)], ['s',])
+     df.select(repeat(df.s, 3).alias('s')).collect()
 [Row(s=u'ababab')]
 New in version 1.5.
 
@@ -3268,7 +3268,7 @@ New in version 1.4.
 pyspark.sql.functions.round(col, scale=0)[source]
 Round the given value to scale decimal places using HALF_UP rounding mode if scale >= 0 or at integral part when scale < 0.
 
->>> spark.createDataFrame([(2.5,)], ['a']).select(round('a', 0).alias('r')).collect()
+     spark.createDataFrame([(2.5,)], ['a']).select(round('a', 0).alias('r')).collect()
 [Row(r=3.0)]
 New in version 1.5.
 
@@ -3280,8 +3280,8 @@ New in version 1.6.
 pyspark.sql.functions.rpad(col, len, pad)[source]
 Right-pad the string column to width len with pad.
 
->>> df = spark.createDataFrame([('abcd',)], ['s',])
->>> df.select(rpad(df.s, 6, '#').alias('s')).collect()
+     df = spark.createDataFrame([('abcd',)], ['s',])
+     df.select(rpad(df.s, 6, '#').alias('s')).collect()
 [Row(s=u'abcd##')]
 New in version 1.5.
 
@@ -3293,47 +3293,47 @@ New in version 1.5.
 pyspark.sql.functions.second(col)[source]
 Extract the seconds of a given date as integer.
 
->>> df = spark.createDataFrame([('2015-04-08 13:08:15',)], ['a'])
->>> df.select(second('a').alias('second')).collect()
+     df = spark.createDataFrame([('2015-04-08 13:08:15',)], ['a'])
+     df.select(second('a').alias('second')).collect()
 [Row(second=15)]
 New in version 1.5.
 
 pyspark.sql.functions.sha1(col)[source]
 Returns the hex string result of SHA-1.
 
->>> spark.createDataFrame([('ABC',)], ['a']).select(sha1('a').alias('hash')).collect()
+     spark.createDataFrame([('ABC',)], ['a']).select(sha1('a').alias('hash')).collect()
 [Row(hash=u'3c01bdbb26f358bab27f267924aa2c9a03fcfdb8')]
 New in version 1.5.
 
 pyspark.sql.functions.sha2(col, numBits)[source]
 Returns the hex string result of SHA-2 family of hash functions (SHA-224, SHA-256, SHA-384, and SHA-512). The numBits indicates the desired bit length of the result, which must have a value of 224, 256, 384, 512, or 0 (which is equivalent to 256).
 
->>> digests = df.select(sha2(df.name, 256).alias('s')).collect()
->>> digests[0]
+     digests = df.select(sha2(df.name, 256).alias('s')).collect()
+     digests[0]
 Row(s=u'3bc51062973c458d5a6f2d8d64a023246354ad7e064b1e4e009ec8a0699a3043')
->>> digests[1]
+     digests[1]
 Row(s=u'cd9fb1e148ccd8442e5aa74904cc73bf6fb54d1d54d333bd596aa9bb4bb4e961')
 New in version 1.5.
 
 pyspark.sql.functions.shiftLeft(col, numBits)[source]
 Shift the given value numBits left.
 
->>> spark.createDataFrame([(21,)], ['a']).select(shiftLeft('a', 1).alias('r')).collect()
+     spark.createDataFrame([(21,)], ['a']).select(shiftLeft('a', 1).alias('r')).collect()
 [Row(r=42)]
 New in version 1.5.
 
 pyspark.sql.functions.shiftRight(col, numBits)[source]
 Shift the given value numBits right.
 
->>> spark.createDataFrame([(42,)], ['a']).select(shiftRight('a', 1).alias('r')).collect()
+     spark.createDataFrame([(42,)], ['a']).select(shiftRight('a', 1).alias('r')).collect()
 [Row(r=21)]
 New in version 1.5.
 
 pyspark.sql.functions.shiftRightUnsigned(col, numBits)[source]
 Unsigned shift the given value numBits right.
 
->>> df = spark.createDataFrame([(-42,)], ['a'])
->>> df.select(shiftRightUnsigned('a', 1).alias('r')).collect()
+     df = spark.createDataFrame([(-42,)], ['a'])
+     df.select(shiftRightUnsigned('a', 1).alias('r')).collect()
 [Row(r=9223372036854775787)]
 New in version 1.5.
 
@@ -3356,8 +3356,8 @@ pyspark.sql.functions.size(col)[source]
 Collection function: returns the length of the array or map stored in the column.
 
 Parameters:	col – name of column or expression
->>> df = spark.createDataFrame([([1, 2, 3],),([1],),([],)], ['data'])
->>> df.select(size(df.data)).collect()
+     df = spark.createDataFrame([([1, 2, 3],),([1],),([],)], ['data'])
+     df.select(size(df.data)).collect()
 [Row(size(data)=3), Row(size(data)=1), Row(size(data)=0)]
 New in version 1.5.
 
@@ -3370,18 +3370,18 @@ pyspark.sql.functions.sort_array(col, asc=True)[source]
 Collection function: sorts the input array for the given column in ascending order.
 
 Parameters:	col – name of column or expression
->>> df = spark.createDataFrame([([2, 1, 3],),([1],),([],)], ['data'])
->>> df.select(sort_array(df.data).alias('r')).collect()
+     df = spark.createDataFrame([([2, 1, 3],),([1],),([],)], ['data'])
+     df.select(sort_array(df.data).alias('r')).collect()
 [Row(r=[1, 2, 3]), Row(r=[1]), Row(r=[])]
->>> df.select(sort_array(df.data, asc=False).alias('r')).collect()
+     df.select(sort_array(df.data, asc=False).alias('r')).collect()
 [Row(r=[3, 2, 1]), Row(r=[1]), Row(r=[])]
 New in version 1.5.
 
 pyspark.sql.functions.soundex(col)[source]
 Returns the SoundEx encoding for a string
 
->>> df = spark.createDataFrame([("Peters",),("Uhrbach",)], ['name'])
->>> df.select(soundex(df.name).alias("soundex")).collect()
+     df = spark.createDataFrame([("Peters",),("Uhrbach",)], ['name'])
+     df.select(soundex(df.name).alias("soundex")).collect()
 [Row(soundex=u'P362'), Row(soundex=u'U612')]
 New in version 1.5.
 
@@ -3390,7 +3390,7 @@ A column for partition ID of the Spark task.
 
 Note that this is indeterministic because it depends on data partitioning and task scheduling.
 
->>> df.repartition(1).select(spark_partition_id().alias("pid")).collect()
+     df.repartition(1).select(spark_partition_id().alias("pid")).collect()
 [Row(pid=0), Row(pid=0)]
 New in version 1.6.
 
@@ -3399,8 +3399,8 @@ Splits str around pattern (pattern is a regular expression).
 
 NOTE: pattern is a string represent the regular expression.
 
->>> df = spark.createDataFrame([('ab12cd',)], ['s',])
->>> df.select(split(df.s, '[0-9]+').alias('s')).collect()
+     df = spark.createDataFrame([('ab12cd',)], ['s',])
+     df.select(split(df.s, '[0-9]+').alias('s')).collect()
 [Row(s=[u'ab', u'cd'])]
 New in version 1.5.
 
@@ -3428,27 +3428,27 @@ pyspark.sql.functions.struct(*cols)[source]
 Creates a new struct column.
 
 Parameters:	cols – list of column names (string) or list of Column expressions
->>> df.select(struct('age', 'name').alias("struct")).collect()
+     df.select(struct('age', 'name').alias("struct")).collect()
 [Row(struct=Row(age=2, name=u'Alice')), Row(struct=Row(age=5, name=u'Bob'))]
->>> df.select(struct([df.age, df.name]).alias("struct")).collect()
+     df.select(struct([df.age, df.name]).alias("struct")).collect()
 [Row(struct=Row(age=2, name=u'Alice')), Row(struct=Row(age=5, name=u'Bob'))]
 New in version 1.4.
 
 pyspark.sql.functions.substring(str, pos, len)[source]
 Substring starts at pos and is of length len when str is String type or returns the slice of byte array that starts at pos in byte and is of length len when str is Binary type
 
->>> df = spark.createDataFrame([('abcd',)], ['s',])
->>> df.select(substring(df.s, 1, 2).alias('s')).collect()
+     df = spark.createDataFrame([('abcd',)], ['s',])
+     df.select(substring(df.s, 1, 2).alias('s')).collect()
 [Row(s=u'ab')]
 New in version 1.5.
 
 pyspark.sql.functions.substring_index(str, delim, count)[source]
 Returns the substring from string str before count occurrences of the delimiter delim. If count is positive, everything the left of the final delimiter (counting from left) is returned. If count is negative, every to the right of the final delimiter (counting from the right) is returned. substring_index performs a case-sensitive match when searching for delim.
 
->>> df = spark.createDataFrame([('a.b.c.d',)], ['s'])
->>> df.select(substring_index(df.s, '.', 2).alias('s')).collect()
+     df = spark.createDataFrame([('a.b.c.d',)], ['s'])
+     df.select(substring_index(df.s, '.', 2).alias('s')).collect()
 [Row(s=u'a.b')]
->>> df.select(substring_index(df.s, '.', -3).alias('s')).collect()
+     df.select(substring_index(df.s, '.', -3).alias('s')).collect()
 [Row(s=u'b.c.d')]
 New in version 1.5.
 
@@ -3485,23 +3485,23 @@ New in version 1.4.
 pyspark.sql.functions.to_date(col)[source]
 Converts the column of StringType or TimestampType into DateType.
 
->>> df = spark.createDataFrame([('1997-02-28 10:30:00',)], ['t'])
->>> df.select(to_date(df.t).alias('date')).collect()
+     df = spark.createDataFrame([('1997-02-28 10:30:00',)], ['t'])
+     df.select(to_date(df.t).alias('date')).collect()
 [Row(date=datetime.date(1997, 2, 28))]
 New in version 1.5.
 
 pyspark.sql.functions.to_utc_timestamp(timestamp, tz)[source]
 Assumes given timestamp is in given timezone and converts to UTC.
 
->>> df = spark.createDataFrame([('1997-02-28 10:30:00',)], ['t'])
->>> df.select(to_utc_timestamp(df.t, "PST").alias('t')).collect()
+     df = spark.createDataFrame([('1997-02-28 10:30:00',)], ['t'])
+     df.select(to_utc_timestamp(df.t, "PST").alias('t')).collect()
 [Row(t=datetime.datetime(1997, 2, 28, 18, 30))]
 New in version 1.5.
 
 pyspark.sql.functions.translate(srcCol, matching, replace)[source]
 A function translate any character in the srcCol by a character in matching. The characters in replace is corresponding to the characters in matching. The translate will happen when any character in the string matching with the character in the matching.
 
->>> spark.createDataFrame([('translate',)], ['a']).select(translate('a', "rnlt", "123") \
+     spark.createDataFrame([('translate',)], ['a']).select(translate('a', "rnlt", "123") \
 ...     .alias('r')).collect()
 [Row(r=u'1a2s3ae')]
 New in version 1.5.
@@ -3515,19 +3515,19 @@ pyspark.sql.functions.trunc(date, format)[source]
 Returns date truncated to the unit specified by the format.
 
 Parameters:	format – ‘year’, ‘YYYY’, ‘yy’ or ‘month’, ‘mon’, ‘mm’
->>> df = spark.createDataFrame([('1997-02-28',)], ['d'])
->>> df.select(trunc(df.d, 'year').alias('year')).collect()
+     df = spark.createDataFrame([('1997-02-28',)], ['d'])
+     df.select(trunc(df.d, 'year').alias('year')).collect()
 [Row(year=datetime.date(1997, 1, 1))]
->>> df.select(trunc(df.d, 'mon').alias('month')).collect()
+     df.select(trunc(df.d, 'mon').alias('month')).collect()
 [Row(month=datetime.date(1997, 2, 1))]
 New in version 1.5.
 
 pyspark.sql.functions.udf(f, returnType=StringType)[source]
 Creates a Column expression representing a user defined function (UDF). Note that the user-defined functions must be deterministic. Due to optimization, duplicate invocations may be eliminated or the function may even be invoked more times than it is present in the query.
 
->>> from pyspark.sql.types import IntegerType
->>> slen = udf(lambda s: len(s), IntegerType())
->>> df.select(slen(df.name).alias('slen')).collect()
+     from pyspark.sql.types import IntegerType
+     slen = udf(lambda s: len(s), IntegerType())
+     df.select(slen(df.name).alias('slen')).collect()
 [Row(slen=5), Row(slen=3)]
 New in version 1.3.
 
@@ -3539,7 +3539,7 @@ New in version 1.5.
 pyspark.sql.functions.unhex(col)[source]
 Inverse of hex. Interprets each pair of characters as a hexadecimal number and converts to the byte representation of number.
 
->>> spark.createDataFrame([('414243',)], ['a']).select(unhex('a')).collect()
+     spark.createDataFrame([('414243',)], ['a']).select(unhex('a')).collect()
 [Row(unhex(a)=bytearray(b'ABC'))]
 New in version 1.5.
 
@@ -3573,8 +3573,8 @@ New in version 1.6.
 pyspark.sql.functions.weekofyear(col)[source]
 Extract the week number of a given date as integer.
 
->>> df = spark.createDataFrame([('2015-04-08',)], ['a'])
->>> df.select(weekofyear(df.a).alias('week')).collect()
+     df = spark.createDataFrame([('2015-04-08',)], ['a'])
+     df.select(weekofyear(df.a).alias('week')).collect()
 [Row(week=15)]
 New in version 1.5.
 
@@ -3584,9 +3584,9 @@ Evaluates a list of conditions and returns one of multiple possible result expre
 Parameters:	
 condition – a boolean Column expression.
 value – a literal value, or a Column expression.
->>> df.select(when(df['age'] == 2, 3).otherwise(4).alias("age")).collect()
+     df.select(when(df['age'] == 2, 3).otherwise(4).alias("age")).collect()
 [Row(age=3), Row(age=4)]
->>> df.select(when(df.age == 2, df.age + 1).alias("age")).collect()
+     df.select(when(df.age == 2, df.age + 1).alias("age")).collect()
 [Row(age=3), Row(age=None)]
 New in version 1.4.
 
@@ -3601,9 +3601,9 @@ The startTime is the offset with respect to 1970-01-01 00:00:00 UTC with which t
 
 The output column will be a struct called ‘window’ by default with the nested columns ‘start’ and ‘end’, where ‘start’ and ‘end’ will be of TimestampType.
 
->>> df = spark.createDataFrame([("2016-03-11 09:00:07", 1)]).toDF("date", "val")
->>> w = df.groupBy(window("date", "5 seconds")).agg(sum("val").alias("sum"))
->>> w.select(w.window.start.cast("string").alias("start"),
+     df = spark.createDataFrame([("2016-03-11 09:00:07", 1)]).toDF("date", "val")
+     w = df.groupBy(window("date", "5 seconds")).agg(sum("val").alias("sum"))
+     w.select(w.window.start.cast("string").alias("start"),
 ...          w.window.end.cast("string").alias("end"), "sum").collect()
 [Row(start=u'2016-03-11 09:00:05', end=u'2016-03-11 09:00:10', sum=1)]
 New in version 2.0.
@@ -3611,8 +3611,8 @@ New in version 2.0.
 pyspark.sql.functions.year(col)[source]
 Extract the year of a given date as integer.
 
->>> df = spark.createDataFrame([('2015-04-08',)], ['a'])
->>> df.select(year('a').alias('year')).collect()
+     df = spark.createDataFrame([('2015-04-08',)], ['a'])
+     df.select(year('a').alias('year')).collect()
 [Row(year=2015)]
 New in version 1.5.
 
@@ -3666,12 +3666,12 @@ New in version 2.0.
 active[source]
 Returns a list of active queries associated with this SQLContext
 
->>> sq = sdf.writeStream.format('memory').queryName('this_query').start()
->>> sqm = spark.streams
->>> # get the list of active streaming queries
->>> [q.name for q in sqm.active]
+     sq = sdf.writeStream.format('memory').queryName('this_query').start()
+     sqm = spark.streams
+     # get the list of active streaming queries
+     [q.name for q in sqm.active]
 [u'this_query']
->>> sq.stop()
+     sq.stop()
 New in version 2.0.
 
 awaitAnyTermination(timeout=None)[source]
@@ -3688,22 +3688,22 @@ New in version 2.0.
 get(id)[source]
 Returns an active query from this SQLContext or throws exception if an active query with this name doesn’t exist.
 
->>> sq = sdf.writeStream.format('memory').queryName('this_query').start()
->>> sq.name
+     sq = sdf.writeStream.format('memory').queryName('this_query').start()
+     sq.name
 u'this_query'
->>> sq = spark.streams.get(sq.id)
->>> sq.isActive
+     sq = spark.streams.get(sq.id)
+     sq.isActive
 True
->>> sq = sqlContext.streams.get(sq.id)
->>> sq.isActive
+     sq = sqlContext.streams.get(sq.id)
+     sq.isActive
 True
->>> sq.stop()
+     sq.stop()
 New in version 2.0.
 
 resetTerminated()[source]
 Forget about past terminated queries so that awaitAnyTermination() can be used again to wait for new terminations.
 
->>> spark.streams.resetTerminated()
+     spark.streams.resetTerminated()
 New in version 2.0.
 
 class pyspark.sql.streaming.DataStreamReader(spark)[source]
@@ -3744,10 +3744,10 @@ PERMISSIVE : sets other fields to null when it meets a corrupted record.
 When a schema is set by user, it sets null for extra fields.
 DROPMALFORMED : ignores the whole corrupted records.
 FAILFAST : throws an exception when it meets corrupted records.
->>> csv_sdf = spark.readStream.csv(tempfile.mkdtemp(), schema = sdf_schema)
->>> csv_sdf.isStreaming
+     csv_sdf = spark.readStream.csv(tempfile.mkdtemp(), schema = sdf_schema)
+     csv_sdf.isStreaming
 True
->>> csv_sdf.schema == sdf_schema
+     csv_sdf.schema == sdf_schema
 True
 New in version 2.0.
 
@@ -3756,7 +3756,7 @@ Specifies the input data source format.
 
 Note Experimental.
 Parameters:	source – string, name of the data source, e.g. ‘json’, ‘parquet’.
->>> s = spark.readStream.format("text")
+     s = spark.readStream.format("text")
 New in version 2.0.
 
 json(path, schema=None, primitivesAsString=None, prefersDecimal=None, allowComments=None, allowUnquotedFieldNames=None, allowSingleQuotes=None, allowNumericLeadingZero=None, allowBackslashEscapingAnyCharacter=None, mode=None, columnNameOfCorruptRecord=None)[source]
@@ -3782,10 +3782,10 @@ PERMISSIVE : sets other fields to null when it meets a corrupted record and puts
 DROPMALFORMED : ignores the whole corrupted records.
 FAILFAST : throws an exception when it meets corrupted records.
 columnNameOfCorruptRecord – allows renaming the new field having malformed string created by PERMISSIVE mode. This overrides spark.sql.columnNameOfCorruptRecord. If None is set, it uses the value specified in spark.sql.columnNameOfCorruptRecord.
->>> json_sdf = spark.readStream.json(tempfile.mkdtemp(), schema = sdf_schema)
->>> json_sdf.isStreaming
+     json_sdf = spark.readStream.json(tempfile.mkdtemp(), schema = sdf_schema)
+     json_sdf.isStreaming
 True
->>> json_sdf.schema == sdf_schema
+     json_sdf.schema == sdf_schema
 True
 New in version 2.0.
 
@@ -3798,10 +3798,10 @@ path – optional string for file-system backed data sources.
 format – optional string for format of the data source. Default to ‘parquet’.
 schema – optional StructType for the input schema.
 options – all other string options
->>> json_sdf = spark.readStream.format("json")                                       .schema(sdf_schema)                                       .load(tempfile.mkdtemp())
->>> json_sdf.isStreaming
+     json_sdf = spark.readStream.format("json")                                       .schema(sdf_schema)                                       .load(tempfile.mkdtemp())
+     json_sdf.isStreaming
 True
->>> json_sdf.schema == sdf_schema
+     json_sdf.schema == sdf_schema
 True
 New in version 2.0.
 
@@ -3809,14 +3809,14 @@ option(key, value)[source]
 Adds an input option for the underlying data source.
 
 Note Experimental.
->>> s = spark.readStream.option("x", 1)
+     s = spark.readStream.option("x", 1)
 New in version 2.0.
 
 options(**options)[source]
 Adds input options for the underlying data source.
 
 Note Experimental.
->>> s = spark.readStream.options(x="1", y=2)
+     s = spark.readStream.options(x="1", y=2)
 New in version 2.0.
 
 parquet(path)[source]
@@ -3825,10 +3825,10 @@ Loads a Parquet file stream, returning the result as a DataFrame.
 You can set the following Parquet-specific option(s) for reading Parquet files:
 mergeSchema: sets whether we should merge schemas collected from all Parquet part-files. This will override spark.sql.parquet.mergeSchema. The default value is specified in spark.sql.parquet.mergeSchema.
 Note Experimental.
->>> parquet_sdf = spark.readStream.schema(sdf_schema).parquet(tempfile.mkdtemp())
->>> parquet_sdf.isStreaming
+     parquet_sdf = spark.readStream.schema(sdf_schema).parquet(tempfile.mkdtemp())
+     parquet_sdf.isStreaming
 True
->>> parquet_sdf.schema == sdf_schema
+     parquet_sdf.schema == sdf_schema
 True
 New in version 2.0.
 
@@ -3839,7 +3839,7 @@ Some data sources (e.g. JSON) can infer the input schema automatically from data
 
 Note Experimental.
 Parameters:	schema – a StructType object
->>> s = spark.readStream.schema(sdf_schema)
+     s = spark.readStream.schema(sdf_schema)
 New in version 2.0.
 
 text(path)[source]
@@ -3849,10 +3849,10 @@ Each line in the text file is a new row in the resulting DataFrame.
 
 Note Experimental.
 Parameters:	paths – string, or list of strings, for input path(s).
->>> text_sdf = spark.readStream.text(tempfile.mkdtemp())
->>> text_sdf.isStreaming
+     text_sdf = spark.readStream.text(tempfile.mkdtemp())
+     text_sdf.isStreaming
 True
->>> "value" in str(text_sdf.schema)
+     "value" in str(text_sdf.schema)
 True
 New in version 2.0.
 
@@ -3867,7 +3867,7 @@ Specifies the underlying output data source.
 
 Note Experimental.
 Parameters:	source – string, name of the data source, e.g. ‘json’, ‘parquet’.
->>> writer = sdf.writeStream.format('json')
+     writer = sdf.writeStream.format('json')
 New in version 2.0.
 
 option(key, value)[source]
@@ -3894,7 +3894,7 @@ complete:All the rows in the streaming DataFrame/Dataset will be written to the 
 every time these is some updates
 
 Note Experimental.
->>> writer = sdf.writeStream.outputMode('append')
+     writer = sdf.writeStream.outputMode('append')
 New in version 2.0.
 
 partitionBy(*cols)[source]
@@ -3911,7 +3911,7 @@ Specifies the name of the StreamingQuery that can be started with start(). This 
 
 Note Experimental.
 Parameters:	queryName – unique name for the query
->>> writer = sdf.writeStream.queryName('streaming_query')
+     writer = sdf.writeStream.queryName('streaming_query')
 New in version 2.0.
 
 start(path=None, format=None, partitionBy=None, queryName=None, **options)[source]
@@ -3931,21 +3931,21 @@ error (default case): Throw an exception if data already exists.
 partitionBy – names of partitioning columns
 queryName – unique name for the query
 options – All other string options. You may want to provide a checkpointLocation for most streams, however it is not required for a memory stream.
->>> sq = sdf.writeStream.format('memory').queryName('this_query').start()
->>> sq.isActive
+     sq = sdf.writeStream.format('memory').queryName('this_query').start()
+     sq.isActive
 True
->>> sq.name
+     sq.name
 u'this_query'
->>> sq.stop()
->>> sq.isActive
+     sq.stop()
+     sq.isActive
 False
->>> sq = sdf.writeStream.trigger(processingTime='5 seconds').start(
+     sq = sdf.writeStream.trigger(processingTime='5 seconds').start(
 ...     queryName='that_query', format='memory')
->>> sq.name
+     sq.name
 u'that_query'
->>> sq.isActive
+     sq.isActive
 True
->>> sq.stop()
+     sq.stop()
 New in version 2.0.
 
 trigger(*args, **kwargs)[source]
@@ -3953,6 +3953,6 @@ Set the trigger for the stream query. If this is not set it will run the query a
 
 Note Experimental.
 Parameters:	processingTime – a processing time interval as a string, e.g. ‘5 seconds’, ‘1 minute’.
->>> # trigger the query for execution every 5 seconds
->>> writer = sdf.writeStream.trigger(processingTime='5 seconds')
+     # trigger the query for execution every 5 seconds
+     writer = sdf.writeStream.trigger(processingTime='5 seconds')
 New in version 2.0.
