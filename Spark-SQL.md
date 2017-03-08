@@ -1,26 +1,49 @@
-Important classes of Spark SQL and DataFrames:
+##Important classes of Spark SQL and DataFrames
 
-pyspark.sql.SQLContext Main entry point for DataFrame and SQL functionality.
-pyspark.sql.DataFrame A distributed collection of data grouped into named columns.
-pyspark.sql.Column A column expression in a DataFrame.
-pyspark.sql.Row A row of data in a DataFrame.
-pyspark.sql.HiveContext Main entry point for accessing data stored in Apache Hive.
-pyspark.sql.GroupedData Aggregation methods, returned by DataFrame.groupBy().
-pyspark.sql.DataFrameNaFunctions Methods for handling missing data (null values).
-pyspark.sql.DataFrameStatFunctions Methods for statistics functionality.
-pyspark.sql.functions List of built-in functions available for DataFrame.
-pyspark.sql.types List of data types available.
-pyspark.sql.Window For working with window functions.
-class pyspark.sql.SparkSession(sparkContext, jsparkSession=None)
+####pyspark.sql.SQLContext 
+Main entry point for DataFrame and SQL functionality.
+
+####pyspark.sql.DataFrame 
+A distributed collection of data grouped into named columns.
+
+####pyspark.sql.Column 
+A column expression in a DataFrame.
+
+####pyspark.sql.Row 
+A row of data in a DataFrame.
+
+####pyspark.sql.HiveContext 
+Main entry point for accessing data stored in Apache Hive.
+
+####pyspark.sql.GroupedData 
+Aggregation methods, returned by DataFrame.groupBy().
+
+####pyspark.sql.DataFrameNaFunctions 
+Methods for handling missing data (null values).
+
+####pyspark.sql.DataFrameStatFunctions 
+Methods for statistics functionality.
+
+####pyspark.sql.functions 
+List of built-in functions available for DataFrame.
+
+####pyspark.sql.types 
+List of data types available.
+
+####pyspark.sql.Window 
+For working with window functions.
+
+####class pyspark.sql.SparkSession(sparkContext, jsparkSession=None)
 The entry point to programming Spark with the Dataset and DataFrame API.
 
 A SparkSession can be used create DataFrame, register DataFrame as tables, execute SQL over tables, cache tables, and read parquet files. To create a SparkSession, use the following builder pattern:
 
      spark = SparkSession.builder \
-...     .master("local") \
-...     .appName("Word Count") \
-...     .config("spark.some.config.option", "some-value") \
-...     .getOrCreate()
+     .master("local") \
+     .appName("Word Count") \
+     .config("spark.some.config.option", "some-value") \
+     .getOrCreate()
+
 class Builder
 Builder for SparkSession.
 
@@ -112,45 +135,41 @@ Changed in version 2.0: The schema parameter can be a DataType or a datatype str
 
      l = [('Alice', 1)]
      spark.createDataFrame(l).collect()
-[Row(_1=u'Alice', _2=1)]
+     [Row(_1=u'Alice', _2=1)]
      spark.createDataFrame(l, ['name', 'age']).collect()
-[Row(name=u'Alice', age=1)]
+     [Row(name=u'Alice', age=1)]
      d = [{'name': 'Alice', 'age': 1}]
      spark.createDataFrame(d).collect()
-[Row(age=1, name=u'Alice')]
+     [Row(age=1, name=u'Alice')]
      rdd = sc.parallelize(l)
      spark.createDataFrame(rdd).collect()
-[Row(_1=u'Alice', _2=1)]
+     [Row(_1=u'Alice', _2=1)]
      df = spark.createDataFrame(rdd, ['name', 'age'])
      df.collect()
-[Row(name=u'Alice', age=1)]
+     [Row(name=u'Alice', age=1)]
      from pyspark.sql import Row
      Person = Row('name', 'age')
      person = rdd.map(lambda r: Person(*r))
      df2 = spark.createDataFrame(person)
      df2.collect()
-[Row(name=u'Alice', age=1)]
+     [Row(name=u'Alice', age=1)]
      from pyspark.sql.types import *
      schema = StructType([
-...    StructField("name", StringType(), True),
-...    StructField("age", IntegerType(), True)])
+     StructField("name", StringType(), True),
+     StructField("age", IntegerType(), True)])
      df3 = spark.createDataFrame(rdd, schema)
      df3.collect()
-[Row(name=u'Alice', age=1)]
+     [Row(name=u'Alice', age=1)]
      spark.createDataFrame(df.toPandas()).collect()  
-[Row(name=u'Alice', age=1)]
+     [Row(name=u'Alice', age=1)]
      spark.createDataFrame(pandas.DataFrame([[1, 2]])).collect()  
-[Row(0=1, 1=2)]
+     [Row(0=1, 1=2)]
      spark.createDataFrame(rdd, "a: string, b: int").collect()
-[Row(a=u'Alice', b=1)]
+     [Row(a=u'Alice', b=1)]
      rdd = rdd.map(lambda row: row[1])
      spark.createDataFrame(rdd, "int").collect()
-[Row(value=1)]
+     [Row(value=1)]
      spark.createDataFrame(rdd, "boolean").collect() 
-Traceback (most recent call last):
-    ...
-Py4JJavaError: ...
-New in version 2.0.
 
 SparkSession.newSession()
 Returns a new SparkSession as new session, that has separate SQLConf, registered temporary views and UDFs, but shared SparkContext and table cache.
