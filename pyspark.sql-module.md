@@ -1,6 +1,6 @@
 ###Important classes of Spark SQL and DataFrames:
 
-* **pyspark.sql.SparkSession** Main entry point for DataFrame and SQL functionality.
+* **pyspark.sql.SQLContext** Main entry point for DataFrame and SQL functionality.
 * **pyspark.sql.DataFrame** A distributed collection of data grouped into named columns.
 * **pyspark.sql.Column** A column expression in a DataFrame.
 * **pyspark.sql.Row** A row of data in a DataFrame.
