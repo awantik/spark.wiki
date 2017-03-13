@@ -11,6 +11,8 @@
 * **pyspark.sql.types** List of data types available.
 * **pyspark.sql.Window** For working with window functions.
 
+https://databricks.com/blog/2016/07/14/a-tale-of-three-apache-spark-apis-rdds-dataframes-and-datasets.html
+
 ###Various Types of deployment
 * YARN as cluster manager - Don't come inbuilt
 * Mesos as cluster manager - Don't come inbuilt
